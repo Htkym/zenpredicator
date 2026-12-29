@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <Description>Roslyn code fixes for ZenPredicator diagnostics ZPRD0005, ZPRD0010 and ZPRD0012. Make AND/OR grouping explicit, switch to generated fields or extract a compiled predicate in C# editors.</Description>
+    <PackageTags>roslyn;code-fix;analyzer;zprd0005;zprd0010;zprd0012</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <Compile Include="../ZenPredicator.SourceGenerator/CompiledPredicateMatch.cs" Link="CompiledPredicateMatch.cs" />
+    <None Include="$(TargetPath);$(TargetDir)$(TargetName).pdb" Pack="true" PackagePath="analyzers/dotnet/cs" />
+  </ItemGroup>
+</Project>

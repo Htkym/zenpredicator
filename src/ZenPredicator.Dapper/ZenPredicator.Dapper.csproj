@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <Description>Use ZenPredicator filters and generated queries with Dapper. Bind SQL parameters through SqlMapper.IDynamicParameters or reuse ADO.NET commands with Prepare and Bind.</Description>
+    <PackageTags>dapper;sql;query-builder;ado.net;idynamicparameters</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ZenPredicator.Sql/ZenPredicator.Sql.csproj" />
+    <PackageReference Include="Dapper" />
+  </ItemGroup>
+</Project>

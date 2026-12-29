@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <Description>Generate parameterized SQL WHERE clauses and SELECT queries for ADO.NET. Supports reusable command parameters, paging and generated queries for SQL Server, PostgreSQL, SQLite, MySQL, MariaDB and Oracle.</Description>
+    <PackageTags>sql;ado.net;query-builder;source-generator;sqlserver;postgresql;sqlite;mysql;mariadb;oracle</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ZenPredicator/ZenPredicator.csproj" />
+  </ItemGroup>
+</Project>

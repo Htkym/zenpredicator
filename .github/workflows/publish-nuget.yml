@@ -1,0 +1,106 @@
+name: Publish to NuGet
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  verify-tag:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      run: ${{ steps.ci.outputs.run }}
+      attempt: ${{ steps.ci.outputs.attempt }}
+    steps:
+      - name: Require a public repository and successful main push CI at the tag
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo" | jq -e '.visibility == "public" and .default_branch == "main"'
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          run=$(gh api --method GET "$repo/actions/workflows/ci.yml/runs" \
+            -f branch=main -f event=push -f "head_sha=$GITHUB_SHA" -F per_page=1 --jq '.workflow_runs[0]')
+          jq -e --arg sha "$GITHUB_SHA" '
+            .head_sha == $sha and .event == "push" and .head_branch == "main" and
+            .path == ".github/workflows/ci.yml" and .status == "completed" and .conclusion == "success"
+          ' <<< "$run"
+          jq -r '"run=\(.id)", "attempt=\(.run_attempt)"' <<< "$run" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.verify-tag.outputs.run }}
+          name: nuget-${{ github.sha }}-${{ needs.verify-tag.outputs.attempt }}
+          path: packages
+      - name: Check the exact files, version and source revision
+        working-directory: packages
+        shell: pwsh
+        run: |
+          $release = Get-Content manifest.json -Raw | ConvertFrom-Json
+          if ($release.SourceCommit -cne $env:GITHUB_SHA -or "v$($release.Version)" -cne $env:GITHUB_REF_NAME) {
+              throw 'The CI manifest does not match this tag.'
+          }
+          $ids = 'ZenPredicator.Abstractions','ZenPredicator','ZenPredicator.Sql','ZenPredicator.Dapper','ZenPredicator.EntityFrameworkCore','ZenPredicator.CodeFixes'
+          $expected = foreach ($id in $ids) {
+              foreach ($ext in 'nupkg','snupkg') { "$id.$($release.Version).$ext" }
+          }
+          if ((Compare-Object $expected $release.Files.Name -CaseSensitive) -or
+              (Compare-Object ($expected + 'manifest.json') (Get-ChildItem -Force -Name) -CaseSensitive)) {
+              throw 'Unexpected package set.'
+          }
+          foreach ($file in $release.Files) {
+              if ((Get-Item -LiteralPath $file.Name).Length -ne $file.Size -or
+                  (Get-FileHash -LiteralPath $file.Name).Hash -ne $file.SHA256) { throw "Invalid file $($file.Name)" }
+          }
+          $ids | ForEach-Object { "$_.$($release.Version).nupkg" } | Set-Content "$env:RUNNER_TEMP/packages.txt"
+      - name: Recheck main and the tag before requesting a short-lived key
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          set -euo pipefail
+          : "${NUGET_USER:?Set NUGET_USER to the NuGet.org account name}"
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/commits/$GITHUB_REF" --jq .sha)" = "$GITHUB_SHA"
+      - name: Sign in with NuGet Trusted Publishing
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish verified packages and their symbols
+        working-directory: packages
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r package; do
+            dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+          done < "$RUNNER_TEMP/packages.txt"

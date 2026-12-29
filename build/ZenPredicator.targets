@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup Condition="'$(ZenPredicatorEmitPlan)' == 'true'">
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath Condition="'$(CompilerGeneratedFilesOutputPath)' == ''">$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/generated</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+  <Target Name="_ZenPredicatorWritePlan" AfterTargets="CoreCompile"
+          Condition="'$(ZenPredicatorEmitPlan)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(CompilerGeneratedFilesOutputPath)' != ''">
+    <ItemGroup>
+      <_ZenPredicatorPlan Include="$(CompilerGeneratedFilesOutputPath)/ZenPredicator.SourceGenerator/**/ZenPredicator.Plan.g.cs" />
+    </ItemGroup>
+    <ReadLinesFromFile File="%(_ZenPredicatorPlan.Identity)" Condition="'@(_ZenPredicatorPlan)' != ''">
+      <Output TaskParameter="Lines" ItemName="_ZenPredicatorLines" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_ZenPredicatorLines Remove="#if false;#endif" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(BaseIntermediateOutputPath)ZenPredicatorPlan.md" Lines="@(_ZenPredicatorLines->Substring(1))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" Condition="'@(_ZenPredicatorPlan)' != ''" />
+  </Target>
+</Project>
