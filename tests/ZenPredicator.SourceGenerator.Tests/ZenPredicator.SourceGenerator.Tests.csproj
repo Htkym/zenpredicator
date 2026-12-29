@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="../../src/ZenPredicator.CodeFixes/ZenPredicator.CodeFixes.csproj" />
+    <ProjectReference Include="../../src/ZenPredicator.Dapper/ZenPredicator.Dapper.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Verify.XunitV3" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <Import Project="../../build/ZenPredicator.props" />
+  <Import Project="../../build/ZenPredicator.targets" />
+  <Target Name="_CopyTestPlan" AfterTargets="_ZenPredicatorWritePlan">
+    <Copy SourceFiles="$(BaseIntermediateOutputPath)ZenPredicatorPlan.md" DestinationFolder="$(OutDir)" />
+  </Target>
+</Project>

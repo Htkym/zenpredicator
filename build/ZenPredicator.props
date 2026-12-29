@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <ZenPredicatorEmitPlan Condition="'$(ZenPredicatorEmitPlan)' == ''">true</ZenPredicatorEmitPlan>
+  </PropertyGroup>
+</Project>

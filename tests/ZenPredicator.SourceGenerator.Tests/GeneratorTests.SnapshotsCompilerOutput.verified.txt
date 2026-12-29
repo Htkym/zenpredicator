@@ -1,0 +1,77 @@
+#nullable enable
+namespace Shop;
+
+public static class CustomerFields
+{
+    public static readonly global::ZenPredicator.FieldRef<global::Shop.Customer, int> Id =
+        global::ZenPredicator.FieldRef<global::Shop.Customer, int>.Create(static x => x.Id, isNullable: false, generatedFieldId: 0, columnName: "Id");
+    public static readonly global::ZenPredicator.FieldRef<global::Shop.Customer, string?> Name =
+        global::ZenPredicator.FieldRef<global::Shop.Customer, string?>.Create(static x => x.Name, isNullable: true, generatedFieldId: 1, columnName: "nick]\"`");
+
+    public static global::ZenPredicator.EntityMap<global::Shop.Customer> CreateMap() =>
+        __Mapping.Instance;
+
+    private static class __Mapping
+    {
+        internal static readonly global::ZenPredicator.EntityMap<global::Shop.Customer> Instance =
+            new global::ZenPredicator.EntityMapBuilder<global::Shop.Customer>()
+                .Column(Id, "Id")
+                .Column(Name, "nick]\"`")
+                .Build();
+    }
+}
+
+#nullable enable
+namespace Shop;
+
+static partial class Queries
+{
+    public static partial global::ZenPredicator.CompiledPredicate<global::Shop.Customer, (int Id, string? Name)> ByIdAndName() => __ByIdAndName;
+
+    private static readonly global::ZenPredicator.CompiledPredicate<global::Shop.Customer, (int Id, string? Name)> __ByIdAndName = new(
+        "[Id] = @zp0 AND ([nick]]\"`] = @zp1 OR ([nick]]\"`] IS NULL AND @zp1 IS NULL))",
+        "\"Id\" = @zp0 AND \"nick]\"\"`\" IS NOT DISTINCT FROM @zp1",
+        "\"Id\" = @zp0 AND \"nick]\"\"`\" IS @zp1",
+        static args => __ByIdAndNameExpressions.Bind(args),
+        static (command, dialect, args) => new ByIdAndNameParameters(args, dialect).Apply(command),
+        "`Id` = @zp0 AND (`nick]\"``` <=> @zp1)",
+        "`Id` = @zp0 AND (`nick]\"``` <=> @zp1)",
+        "\"Id\" = :zp0 AND (\"nick]\"\"`\" = :zp1 OR (\"nick]\"\"`\" IS NULL AND :zp1 IS NULL))",
+        parameterCount: 2,
+        rebind: static (p, args) => new ByIdAndNameParameters(args, p.Dialect).Rebind(p));
+
+    private static class __ByIdAndNameExpressions
+    {
+        internal static readonly global::System.Func<(int Id, string? Name), global::System.Linq.Expressions.Expression<global::System.Func<global::Shop.Customer, bool>>> Bind =
+            global::ZenPredicator.CompiledPredicate<global::Shop.Customer, (int Id, string? Name)>.CreateExpressionFactory(
+                static args => (args.Id, args.Name),
+                static (x, frame) => x.Id == frame.Item1 && x.Name == frame.Item2);
+    }
+
+    private readonly struct ByIdAndNameParameters
+    {
+        private readonly global::ZenPredicator.SqlDialectKind _dialect;
+        private readonly int _v0;
+        private readonly string? _v1;
+
+        public ByIdAndNameParameters((int Id, string? Name) values, global::ZenPredicator.SqlDialectKind dialect)
+        {
+            _dialect = dialect;
+            _v0 = values.Id;
+            _v1 = values.Name;
+        }
+
+        internal void Apply(global::System.Data.IDbCommand command)
+        {
+            global::ZenPredicator.GeneratedParameter.CheckNames(command, 2);
+            global::ZenPredicator.GeneratedParameter.Add(command, _dialect, _dialect == global::ZenPredicator.SqlDialectKind.Oracle ? ":zp0" : "@zp0", _v0);
+            global::ZenPredicator.GeneratedParameter.Add(command, _dialect, _dialect == global::ZenPredicator.SqlDialectKind.Oracle ? ":zp1" : "@zp1", _v1);
+        }
+
+        internal void Rebind(global::ZenPredicator.PreparedParameters p)
+        {
+            p.Set(0, _v0);
+            p.Set(1, _v1);
+        }
+    }
+}

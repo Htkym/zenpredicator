@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <Description>Apply shared predicates, projections and keyset pagination to IQueryable with EF Core 10 or 11. Reuse relational column names and value converters when generating SQL for Dapper or ADO.NET.</Description>
+    <PackageTags>efcore;entity-framework-core;linq;iqueryable;keyset-pagination;sql;dapper</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ZenPredicator/ZenPredicator.csproj" />
+    <ProjectReference Include="../ZenPredicator.Sql/ZenPredicator.Sql.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+</Project>

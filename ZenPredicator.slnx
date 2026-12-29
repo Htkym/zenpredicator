@@ -1,0 +1,17 @@
+<Solution>
+  <Project Path="src/ZenPredicator.Abstractions/ZenPredicator.Abstractions.csproj" />
+  <Project Path="src/ZenPredicator/ZenPredicator.csproj" />
+  <Project Path="src/ZenPredicator.Sql/ZenPredicator.Sql.csproj" />
+  <Project Path="src/ZenPredicator.Dapper/ZenPredicator.Dapper.csproj" />
+  <Project Path="src/ZenPredicator.EntityFrameworkCore/ZenPredicator.EntityFrameworkCore.csproj" />
+  <Project Path="src/ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.csproj" />
+  <Project Path="src/ZenPredicator.CodeFixes/ZenPredicator.CodeFixes.csproj" />
+  <Project Path="tests/ZenPredicator.Tests/ZenPredicator.Tests.csproj" />
+  <Project Path="tests/ZenPredicator.Sql.Tests/ZenPredicator.Sql.Tests.csproj" />
+  <Project Path="tests/ZenPredicator.SourceGenerator.Tests/ZenPredicator.SourceGenerator.Tests.csproj" />
+  <Project Path="tests/ZenPredicator.IntegrationTests/ZenPredicator.IntegrationTests.csproj" />
+  <Project Path="tests/ZenPredicator.AotTests/ZenPredicator.AotTests.csproj" />
+  <Project Path="benchmarks/ZenPredicator.Benchmarks/ZenPredicator.Benchmarks.csproj" />
+  <Project Path="samples/StandaloneEfAndDapper/StandaloneEfAndDapper.csproj" />
+  <Project Path="samples/ZenEcosystemCqrs/ZenEcosystemCqrs.csproj" />
+</Solution>

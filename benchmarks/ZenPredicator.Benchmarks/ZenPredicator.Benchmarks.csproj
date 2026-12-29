@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../tests/ZenPredicator.IntegrationTests/DatabaseServers.cs" Link="DatabaseServers.cs" />
+    <ProjectReference Include="../../src/ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="../../src/ZenPredicator.EntityFrameworkCore/ZenPredicator.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/ZenPredicator.Dapper/ZenPredicator.Dapper.csproj" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Vali-Flow.Core" />
+    <PackageReference Include="Vali-Flow.Sql" />
+    <PackageReference Include="FlexQuery.NET.Dapper" />
+    <PackageReference Include="DataFilters" />
+    <PackageReference Include="Ardalis.Specification" />
+    <PackageReference Include="LinqBuilder" />
+    <PackageReference Include="LinqKit.Core" />
+    <PackageReference Include="Linq.PredicateBuilder" />
+    <PackageReference Include="Gridify" />
+    <PackageReference Include="Dapper.SqlBuilder" />
+    <PackageReference Include="SqlKata" />
+    <PackageReference Include="InterpolatedSql" />
+    <PackageReference Include="Dapper.SimpleSqlBuilder" />
+    <PackageReference Include="Dommel" />
+    <PackageReference Include="SQLite" Condition="'$(TargetFramework)' == 'net11.0'" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+</Project>

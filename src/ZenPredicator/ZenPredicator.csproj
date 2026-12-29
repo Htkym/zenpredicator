@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <Description>Build immutable C# predicates with Filter.For&lt;T&gt;(), ScopedFilter&lt;T&gt; and LINQ expression trees. Includes a source generator for typed fields and Roslyn diagnostics. Add the SQL, Dapper or EF Core integration as needed.</Description>
+    <PackageTags>linq;expression-trees;specification;source-generator;roslyn;query-builder</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ZenPredicator.Abstractions/ZenPredicator.Abstractions.csproj" />
+    <ProjectReference Include="../ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="../ZenPredicator.SourceGenerator/bin/$(Configuration)/netstandard2.0/ZenPredicator.SourceGenerator.dll;../ZenPredicator.SourceGenerator/bin/$(Configuration)/netstandard2.0/ZenPredicator.SourceGenerator.pdb" Pack="true" PackagePath="analyzers/dotnet/cs" />
+    <None Include="../../build/ZenPredicator.props;../../build/ZenPredicator.targets" Pack="true" PackagePath="buildTransitive" />
+  </ItemGroup>
+</Project>

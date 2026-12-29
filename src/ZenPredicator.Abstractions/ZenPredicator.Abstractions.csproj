@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <Description>Share Optional&lt;T&gt;, ISpecification&lt;T&gt;, typed fields, immutable filter snapshots and mapping attributes between .NET projects without database dependencies.</Description>
+    <PackageTags>specification;optional;contracts;domain-model</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/ZenPredicator.Dapper/ZenPredicator.Dapper.csproj" />
+    <ProjectReference Include="../../src/ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Zendiator" />
+    <PackageReference Include="ZenValidation" />
+  </ItemGroup>
+</Project>

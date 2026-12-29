@@ -1,0 +1,19 @@
+﻿# ZenPredicator plan
+## InvoiceFields
+- global::ZenPredicator.SourceGenerator.Tests.Invoice.TenantId → "TenantId" (int, field id 0)
+- global::ZenPredicator.SourceGenerator.Tests.Invoice.State → "order_state" (global::ZenPredicator.SourceGenerator.Tests.OrderState, field id 1)
+- global::ZenPredicator.SourceGenerator.Tests.Invoice.Note → "tag" (string?, field id 2)
+## Invoices.ByState
+- SQL Server ` [TenantId] = @zp0 AND [order_state] = @zp1 `
+- PostgreSQL ` "TenantId" = @zp0 AND "order_state" = @zp1 `
+- SQLite ` "TenantId" = @zp0 AND "order_state" = @zp1 `
+- MySQL `` `TenantId` = @zp0 AND `order_state` = @zp1 ``
+- MariaDB `` `TenantId` = @zp0 AND `order_state` = @zp1 ``
+- Oracle ` "TenantId" = :zp0 AND "order_state" = :zp1 `
+- zp0 ← TenantId (int, ordinary equality)
+- zp1 ← State (global::ZenPredicator.SourceGenerator.Tests.OrderState, ordinary equality)
+## Invoices.ByTag
+- PostgreSQL ` "TenantId" = @zp0 AND "tag" IS NOT DISTINCT FROM @zp1 `
+- SQLite ` "TenantId" = @zp0 AND "tag" IS @zp1 `
+- zp0 ← TenantId (int, ordinary equality)
+- zp1 ← Note (string?, NULL-safe equality)
