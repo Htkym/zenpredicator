@@ -67,6 +67,21 @@ public sealed class FilterTests
     }
 
     [Fact]
+    public void LargeMembershipSnapshotsOwnAllValues()
+    {
+        var ids = Enumerable.Range(1, 3000).Select(id => (long)id).ToArray();
+        var field = EntityExpressionParser.Parse<LongRow, long>(x => x.Id);
+        var predicate = Filter.For<LongRow>().In(field, ids.AsSpan());
+        Array.Clear(ids);
+        var matches = predicate.ToExpression().Compile(preferInterpretation: true);
+        Assert.True(matches(new LongRow(1)));
+        Assert.True(matches(new LongRow(3000)));
+        Assert.False(matches(new LongRow(0)));
+    }
+
+    private sealed record LongRow(long Id);
+
+    [Fact]
     public void CollectionsAreSnapshotsAndEmptyIsNotUnspecified()
     {
         var empty = Filter.For<Row>();

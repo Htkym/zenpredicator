@@ -1,6 +1,6 @@
 # Generate SQL and bind typed parameters in C#
 
-ZenPredicator 0.1.0 supports `net10.0` and `net11.0`. Install `ZenPredicator.Sql` for ADO.NET. `ZenPredicator.Dapper` and `ZenPredicator.EntityFrameworkCore` include SQL transitively. The generator ships with `ZenPredicator`. All examples use the `ZenPredicator` namespace.
+ZenPredicator 0.2.0 supports `net10.0` and `net11.0`. Install `ZenPredicator.Sql` for ADO.NET. `ZenPredicator.Dapper` and `ZenPredicator.EntityFrameworkCore` include SQL transitively. The generator ships with `ZenPredicator`. All examples use the `ZenPredicator` namespace.
 
 Use this feature for a query whose fields and operators are known at build time. Use [ZenPlan](#define-a-fluent-plan-with-zenplan) to map input names to entity properties and keep a required key alongside optional conditions. For arbitrary groups, joins, converters or a variable sort, use the [fluent API](recipes.md). The [SQLite sample](../samples/StandaloneEfAndDapper/Program.cs) executes both approaches.
 
@@ -132,7 +132,7 @@ For optional conditions, pass the arguments and dialect to
 
 ### Keep a required tenant and add optional conditions
 
-Install `ZenPredicator.Sql` 0.1.0 and `Microsoft.Data.Sqlite` 10.0.16 or 11.0.1 for your target framework.
+Install `ZenPredicator.Sql` 0.2.0 and `Microsoft.Data.Sqlite` 10.0.16 or 11.0.1 for your target framework.
 This standalone example prints `1`. It skips the status check and searches for a literal percent sign within tenant 7.
 
 ```csharp

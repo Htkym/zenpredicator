@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -14,7 +15,7 @@ namespace ZenPredicator.CodeFixes;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(PredicateCodeFixProvider)), Shared]
 public sealed class PredicateCodeFixProvider : CodeFixProvider
 {
-    public override ImmutableArray<string> FixableDiagnosticIds => ["ZPRD0005", "ZPRD0010"];
+    public override ImmutableArray<string> FixableDiagnosticIds => ["ZPRD0003", "ZPRD0005", "ZPRD0010"];
     public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
 
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
@@ -26,7 +27,14 @@ public sealed class PredicateCodeFixProvider : CodeFixProvider
         var node = root.FindNode(context.Span, getInnermostNodeForTie: true);
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (diagnostic.Id == "ZPRD0010" && diagnostic.Properties.TryGetValue("Field", out var field) && field != null &&
+            if (diagnostic.Id == "ZPRD0003" && node is InterpolatedStringExpressionSyntax sql &&
+                sql.Parent is ArgumentSyntax { NameColon: null, Parent: ArgumentListSyntax { Arguments.Count: 1 } list })
+            {
+                var semantic = await document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+                if (semantic != null && Parameterize(sql, semantic, context.CancellationToken) is { } arguments)
+                    Register("Bind SQL parameters", diagnostic, list, list.WithArguments(arguments));
+            }
+            else if (diagnostic.Id == "ZPRD0010" && diagnostic.Properties.TryGetValue("Field", out var field) && field != null &&
                 node.FirstAncestorOrSelf<ArgumentSyntax>() is { } argument)
             {
                 var expression = ParseExpression(field).WithAdditionalAnnotations(Simplifier.Annotation);
@@ -64,5 +72,37 @@ public sealed class PredicateCodeFixProvider : CodeFixProvider
             context.RegisterCodeFix(CodeAction.Create(title,
                 _ => Task.FromResult(document.WithSyntaxRoot(root.ReplaceNode(original, edited))), diagnostic.Id), diagnostic);
         }
+    }
+
+    private static SeparatedSyntaxList<ArgumentSyntax>? Parameterize(InterpolatedStringExpressionSyntax sql,
+        SemanticModel semantic, CancellationToken token)
+    {
+        var template = new StringBuilder();
+        var values = new List<ArgumentSyntax>();
+        foreach (var part in sql.Contents)
+        {
+            if (part is InterpolatedStringTextSyntax text)
+            {
+                var literal = text.TextToken.ValueText;
+                if (literal.IndexOfAny(['{', '}', '\'', '"', '#', '$', '[', ']', '`']) >= 0 || literal.Contains("--") || literal.Contains("/*") ||
+                    values.Count > 0 && literal.Length > 0 && !char.IsWhiteSpace(literal[0]) && literal[0] != ')')
+                    return null;
+                template.Append(literal);
+                continue;
+            }
+            if (part is not InterpolationSyntax { AlignmentClause: null, FormatClause: null } hole ||
+                semantic.GetTypeInfo(hole.Expression, token).Type is not { IsRefLikeType: false } type ||
+                type.TypeKind is TypeKind.Dynamic or TypeKind.Pointer or TypeKind.FunctionPointer or TypeKind.Array)
+                return null;
+            var end = template.Length - 1;
+            while (end >= 0 && char.IsWhiteSpace(template[end])) end--;
+            if (end < 0 || template[end] is not ('=' or '<' or '>'))
+                return null;
+            template.Append('{').Append(values.Count).Append('}');
+            values.Add(Argument(hole.Expression));
+        }
+        if (values.Count == 0) return null;
+        values.Insert(0, Argument(LiteralExpression(SyntaxKind.StringLiteralExpression, Literal(template.ToString()))));
+        return SeparatedList(values);
     }
 }

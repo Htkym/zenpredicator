@@ -19,6 +19,33 @@ public class GeneratorTests
         """;
 
     [Fact]
+    public void NoPlanWithoutDeclarations()
+    {
+        var driver = Compiler.Driver().RunGenerators(Compiler.Create("class Unrelated { }"), TestContext.Current.CancellationToken);
+        Assert.Empty(driver.GetRunResult().GeneratedTrees);
+    }
+
+    [Fact]
+    public void ReportsCollisionsWithoutLosingUnrelatedOutput()
+    {
+        const string source = """
+            using ZenPredicator;
+            public class A { [ZenEntity] public record Order(int Id); }
+            public class B { [ZenEntity] public record Order(string Code); }
+            [ZenEntity] public record Row(int Id);
+            [ZenPredicate(typeof(Row))]
+            public static partial class Queries
+            {
+                public static partial CompiledPredicate<Row, Row> Find();
+                public static partial CompiledPredicate<Row, Row> Find(int value);
+            }
+            """;
+        var result = Compiler.Driver().RunGenerators(Compiler.Create(source), TestContext.Current.CancellationToken).GetRunResult();
+        Assert.Equal(["ZPRD0009", "ZPRD0009", "ZPRD0011", "ZPRD0011"], result.Diagnostics.Select(d => d.Id).Order());
+        Assert.Contains(result.GeneratedTrees, t => t.FilePath.EndsWith("RowFields.g.cs", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task SnapshotsCompilerOutput()
     {
         var driver = Compiler.Driver().RunGeneratorsAndUpdateCompilation(Compiler.Create(Queries), out var output,

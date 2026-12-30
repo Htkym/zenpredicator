@@ -30,8 +30,10 @@ public sealed class CompiledPredicateCodeFixProvider : CodeFixProvider
         var plan = match.Render();
         if (ParseMemberDeclaration(plan.Declaration) is not { } declaration)
             return;
-        var replacement = owner.ReplaceNode(body, ParseStatement(plan.Body).WithTriviaFrom(body).WithAdditionalAnnotations(Formatter.Annotation))
-            .AddMembers(declaration.WithAdditionalAnnotations(Formatter.Annotation));
+        var replacement = owner.ReplaceNode(body, ParseStatement(plan.Body).WithTriviaFrom(body).WithAdditionalAnnotations(Formatter.Annotation));
+        if (plan.Arguments != null && ParseMemberDeclaration(plan.Arguments) is { } arguments)
+            replacement = replacement.AddMembers(arguments.WithAdditionalAnnotations(Formatter.Annotation));
+        replacement = replacement.AddMembers(declaration.WithAdditionalAnnotations(Formatter.Annotation));
         if (!owner.Modifiers.Any(SyntaxKind.PartialKeyword))
             replacement = replacement.AddModifiers(Token(SyntaxKind.PartialKeyword).WithTrailingTrivia(Space));
         var edited = root.ReplaceNode(owner, replacement);

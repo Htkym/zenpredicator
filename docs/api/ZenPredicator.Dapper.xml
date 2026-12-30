@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly><name>ZenPredicator.Dapper</name></assembly>
+  <members>
+    <member name="T:ZenPredicator.ZenDapperParameters"><summary>Supplies a parameterized SQL result to a Dapper command.</summary></member>
+    <member name="T:ZenPredicator.DapperExtensions"><summary>Adapts ZenPredicator parameters for Dapper without executing a query.</summary></member>
+    <member name="M:ZenPredicator.DapperExtensions.ToDapperParameters(ZenPredicator.SqlPredicateResult)"><summary>Pass the result as the parameter argument to Dapper with the matching SQL text.</summary></member>
+  </members>
+</doc>

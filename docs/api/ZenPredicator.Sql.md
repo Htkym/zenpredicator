@@ -1,6 +1,6 @@
-# ZenPredicator.Sql 0.1.0
+# ZenPredicator.Sql 0.2.0
 
-C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.Sql and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.Sql.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt)
+C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.Sql and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.Sql.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt)
 
 ## Generate parameterized SQL, a complete SELECT or a reusable command binding
 
@@ -16,8 +16,8 @@ C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.Sql and se
 - `field.In(ids)` and `field.NotIn(ids)` return an `InPredicate<TEntity, TValue>`. Use `ToSql(dialect, map)` for a single predicate or `ToFilter()` for composition. Arrays, spans, enumerables and `FrozenValues<TValue>` snapshots are supported.
 - `field.In(ids).PrepareWith(tenantField, dialect, map)` returns a `PreparedMembership<TScalar>`. Call `Bind(tenantId)` to add a required equality with a non-null value. It returns a `SqlPredicateResult` for that key.
 - `result.PrepareSets()` keeps the current values for repeated PostgreSQL arrays, SQL Server OPENJSON or SQLite json_each. Rebuild when values change. A prepared PostgreSQL list can be an `IList<T>` with `IsReadOnly` set.
-- `[ZenNpgsqlBinding]` on an eligible integer query named `Find` generates `FindParameters.Prepare(command)`. Call `Bind(args)` on the returned object. Other providers and unsupported arguments use the ordinary binding. See [usage and restrictions](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/reusing-sql.md).
+- `[ZenNpgsqlBinding]` on an eligible integer query named `Find` generates `FindParameters.Prepare(command)`. Call `Bind(args)` on the returned object. Other providers and unsupported arguments use the ordinary binding. See [usage and restrictions](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/reusing-sql.md).
 
 Use a trusted template for SQL syntax. Bind user values separately. Check SQLite decimal collation and Oracle named binding before deployment.
 
-[Generated query example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/generated-queries.md) · [Provider requirements](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/query-contract.md)
+[Generated query example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/generated-queries.md) · [Provider requirements](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/query-contract.md)

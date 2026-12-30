@@ -9,6 +9,18 @@ $PSNativeCommandUseErrorActionPreference = $true
 $feed = (Resolve-Path $Packages).Path
 $runtime = 'ZenPredicator','ZenPredicator.Abstractions','ZenPredicator.Sql','ZenPredicator.Dapper','ZenPredicator.EntityFrameworkCore'
 $version = ([xml](Get-Content "$PSScriptRoot/../Directory.Build.props" -Raw)).Project.PropertyGroup.Version
+$documents = Get-Item "$PSScriptRoot/../README.md", "$PSScriptRoot/../README.ja.md", "$PSScriptRoot/../llms.txt",
+    "$PSScriptRoot/../docs/packages/*.md", "$PSScriptRoot/../docs/api/*.md"
+$versionPattern = '(?i)(?:/v|\bZenPredicator(?:[.-][\w-]+)*[`"]?(?:/|\s+(?:--version\s+|Version=")?v?)|^Version )(?<version>\d+\.\d+\.\d+(?:-[\w.-]+)?)'
+foreach ($document in $documents) {
+    $references = [regex]::Matches((Get-Content -LiteralPath $document.FullName -Raw), "(?m)$versionPattern")
+    if (!$references.Count) { throw "Missing ZenPredicator version in $document" }
+    foreach ($reference in $references) {
+        if ($reference.Groups['version'].Value -cne $version) {
+            throw "Expected ZenPredicator $version in $document, found $($reference.Value)"
+        }
+    }
+}
 $manifest = foreach ($id in $runtime + 'ZenPredicator.CodeFixes') {
     foreach ($extension in 'nupkg','snupkg') {
         $file = Get-Item -LiteralPath (Join-Path $feed "$id.$version.$extension")
@@ -19,6 +31,11 @@ $manifest = foreach ($id in $runtime + 'ZenPredicator.CodeFixes') {
             if ($id -in $runtime) {
                 foreach ($tfm in 'net10.0','net11.0') {
                     if ("lib/$tfm/$id.$type" -notin $files) { throw "Missing $tfm $type in $id" }
+                    if ($extension -eq 'nupkg') {
+                        $reader = [IO.StreamReader]::new($archive.GetEntry("lib/$tfm/$id.xml").Open())
+                        try { $doc = ([xml]$reader.ReadToEnd()).doc } finally { $reader.Dispose() }
+                        if ($doc.assembly.name -cne $id -or !$doc.members.member.summary) { throw "Missing XML documentation in $id $tfm" }
+                    }
                 }
             }
             if ($id -in 'ZenPredicator','ZenPredicator.CodeFixes') {
@@ -47,7 +64,7 @@ $manifest = foreach ($id in $runtime + 'ZenPredicator.CodeFixes') {
                 }
             }
             $deps = @($metadata.dependencies.group.dependency.id | Where-Object { $_ })
-            if ($deps -match '^(Zendiator|ZenValidation|Microsoft.Extensions.DependencyInjection)') { throw "Unexpected $id dependency" }
+            if ($deps -match '^(Zendiator|ZenValidation|ZenMapper|Microsoft.Extensions.DependencyInjection)') { throw "Unexpected $id dependency" }
             if ($id -eq 'ZenPredicator.Abstractions' -and $deps.Count -ne 0) { throw "Unexpected contract dependency" }
             if ($id -eq 'ZenPredicator' -and ($deps | Where-Object { $_ -ne 'ZenPredicator.Abstractions' })) { throw "Unexpected core dependency" }
         } finally { $archive.Dispose() }
@@ -91,6 +108,7 @@ try {
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RestorePackagesPath>../cache</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
@@ -103,15 +121,23 @@ try {
             else { 'if (!predicate.ToExpression().Compile()(new Row(42))) throw new System.Exception();' }
             @"
 using ZenPredicator;
+[assembly: ZenEntity(typeof(System.Version))]
 var predicate = Filter.For<Row>().Equal(RowFields.Id, 42);
 $check
 [ZenEntity]
-public record Row([property: ZenColumn("key")] int Id);
+internal record Row([property: ZenColumn("key")] int Id);
 "@ | Set-Content "$folder/Program.cs"
             if ($ef) { Copy-Item "$PSScriptRoot/../samples/StandaloneEfAndDapper/Program.cs" "$folder/Program.cs" }
             dotnet restore "$folder/Consumer.csproj" --configfile NuGet.Config
             dotnet run --project "$folder/Consumer.csproj" -c Release --no-restore
-            if (!(Select-String -Path "$folder/obj/ZenPredicatorPlan.md" -SimpleMatch 'Fields')) { throw 'Missing build plan' }
+            if (!$ef -and !(Select-String -LiteralPath "$folder/bin/Release/$tfm/Consumer.xml" -SimpleMatch 'T:System.VersionFields')) {
+                throw "Missing generated documentation for $package $tfm"
+            }
+            $plan = "$folder/obj/ZenPredicatorPlan.md"
+            if (!(Select-String -LiteralPath $plan -SimpleMatch 'Fields') -or
+                (Get-FileHash $plan).Hash -ne (Get-FileHash "$folder/obj/Release/$tfm/ZenPredicatorPlan.md").Hash) {
+                throw "Missing or inconsistent build plan for $package $tfm"
+            }
             Write-Host "$package $tfm SDK $(dotnet --version) passed"
         }
     }

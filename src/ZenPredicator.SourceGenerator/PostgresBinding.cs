@@ -11,12 +11,16 @@ internal static partial class Emitter
         const string args = "(global::System.Data.IDbCommand command, " + Z + "SqlDialectKind dialect = " + postgres + ")";
         if (method.NpgsqlBinding == NpgsqlBindingKind.Generic)
         {
+            Document(text, 8, "Prepares reusable parameter slots for one command.");
             text.AppendLine($"        public static {Z}PreparedBinding<{method.Args}> Prepare{args} => {plan}.Prepare(command, dialect);");
+            Document(text, 8, "Prepares reusable parameter slots for one command.");
             text.AppendLine($"        public static {Z}PreparedBinding<{method.Args}> PrepareValue{args} => {plan}.Prepare(command, dialect);");
             text.AppendLine();
             return;
         }
+        Document(text, 8, "Prepares reusable parameter slots for one command.");
         text.AppendLine($"        public static PostgreSqlBinding Prepare{args} => new(command, dialect);");
+        Document(text, 8, "Prepares reusable parameter slots for one command.");
         text.AppendLine($"        public static ValueBinding PrepareValue{args} => new(command, dialect);");
         text.AppendLine();
 
@@ -36,6 +40,7 @@ internal static partial class Emitter
         var plan = "__" + method.Name;
         var type = asValue ? "ValueBinding" : "PostgreSqlBinding";
         var kind = asValue ? "readonly struct" : "sealed class";
+        Document(text, 8, "Binds argument values to one prepared command.");
         text.AppendLine($"        public {kind} {type}");
         text.AppendLine("        {");
         text.AppendLine(asValue
@@ -61,6 +66,7 @@ internal static partial class Emitter
             text.AppendLine($"                pg.CommandText = {plan}.GetSql({postgres});");
         text.AppendLine("            }");
         text.AppendLine();
+        Document(text, 12, "Updates the prepared command with a new set of values.");
         text.AppendLine($"            public void Bind({method.Args} args)");
         text.AppendLine("            {");
         text.AppendLine(asValue ? "                if (_command is null)" : "                if (_fallback is not null)");

@@ -1,20 +1,36 @@
 <Project>
   <PropertyGroup Condition="'$(ZenPredicatorEmitPlan)' == 'true'">
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-    <CompilerGeneratedFilesOutputPath Condition="'$(CompilerGeneratedFilesOutputPath)' == ''">$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/generated</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
+  <Target Name="_ZenPredicatorGeneratedPath" BeforeTargets="CreateCompilerGeneratedFilesOutputPath"
+          Condition="'$(ZenPredicatorEmitPlan)' == 'true'">
+    <PropertyGroup>
+      <CompilerGeneratedFilesOutputPath Condition="'$(CompilerGeneratedFilesOutputPath)' == '' or '$(CompilerGeneratedFilesOutputPath)' == '$(IntermediateOutputPath)/generated'">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'generated'))</CompilerGeneratedFilesOutputPath>
+      <_ZenPredicatorSource>$(CompilerGeneratedFilesOutputPath)/ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.ZenPredicatorGenerator/ZenPredicator.Plan.g.cs</_ZenPredicatorSource>
+    </PropertyGroup>
+  </Target>
+  <Target Name="_ZenPredicatorClearOldPlan" BeforeTargets="CoreCompile"
+          Condition="'$(_ZenPredicatorSource)' != '' and '$(DesignTimeBuild)' != 'true' and Exists('$(_ZenPredicatorSource)')"
+          Inputs="$(MSBuildAllProjects);@(Compile);@(CustomAdditionalCompileInputs);@(Analyzer);@(ReferencePathWithRefAssemblies)"
+          Outputs="@(IntermediateAssembly)">
+    <Delete Files="$(_ZenPredicatorSource)" />
+  </Target>
   <Target Name="_ZenPredicatorWritePlan" AfterTargets="CoreCompile"
-          Condition="'$(ZenPredicatorEmitPlan)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(CompilerGeneratedFilesOutputPath)' != ''">
+          Condition="'$(_ZenPredicatorSource)' != '' and '$(DesignTimeBuild)' != 'true'">
     <ItemGroup>
-      <_ZenPredicatorPlan Include="$(CompilerGeneratedFilesOutputPath)/ZenPredicator.SourceGenerator/**/ZenPredicator.Plan.g.cs" />
+      <_ZenPredicatorOutput Include="$(IntermediateOutputPath)ZenPredicatorPlan.md" />
+      <_ZenPredicatorOutput Include="$(BaseIntermediateOutputPath)ZenPredicatorPlan.md"
+                            Condition="'$(TargetFrameworks)' == '' or '$(TargetFramework)' == '$(TargetFrameworks.Split(`;`)[0].Trim())'" />
     </ItemGroup>
-    <ReadLinesFromFile File="%(_ZenPredicatorPlan.Identity)" Condition="'@(_ZenPredicatorPlan)' != ''">
+    <Delete Files="@(_ZenPredicatorOutput)" Condition="!Exists('$(_ZenPredicatorSource)') and Exists('%(_ZenPredicatorOutput.Identity)')" />
+    <ReadLinesFromFile File="$(_ZenPredicatorSource)" Condition="Exists('$(_ZenPredicatorSource)')">
       <Output TaskParameter="Lines" ItemName="_ZenPredicatorLines" />
     </ReadLinesFromFile>
-    <ItemGroup>
+    <ItemGroup Condition="'@(_ZenPredicatorLines)' != ''">
       <_ZenPredicatorLines Remove="#if false;#endif" />
+      <FileWrites Include="@(_ZenPredicatorOutput)" />
     </ItemGroup>
-    <WriteLinesToFile File="$(BaseIntermediateOutputPath)ZenPredicatorPlan.md" Lines="@(_ZenPredicatorLines->Substring(1))"
-                      Overwrite="true" WriteOnlyWhenDifferent="true" Condition="'@(_ZenPredicatorPlan)' != ''" />
+    <WriteLinesToFile File="%(_ZenPredicatorOutput.Identity)" Lines="@(_ZenPredicatorLines->Substring(1))"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" Condition="'@(_ZenPredicatorLines)' != ''" />
   </Target>
 </Project>

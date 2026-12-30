@@ -198,7 +198,7 @@ tables = [
      ["P12"],
      ["ZenPredicator-generated", "ZenPredicator-lambda", "Hand"]),
     ("Setup and changing inputs", "初回の準備と値の変更",
-     ["P05-input", "P07-compile", "P07-first", "P07-compiled", "P07-rotation", "P07-fixed", "P08-rebind",
+     ["P05-input", "P05-spec", "P07-compile", "P07-first", "P07-compiled", "P07-rotation", "P07-fixed", "P08-rebind",
       "P08-ref", "P08-ref-rebind", "P08-setup", "P08-prepared", "P08-prepared-both", "P08-prepared-distinct", "P08-prepared-text", "P12-static"],
      ["ZenPredicator", "Hand"]),
     ("Npgsql integer parameters", "Npgsql の整数パラメーター",

@@ -23,7 +23,7 @@ internal static class Rules
     public static readonly DiagnosticDescriptor Identifier =
         new("ZPRD0008", "Invalid SQL identifier", "Identifier '{0}' must be nonempty, contain no NUL, and fit the selected dialects", "ZenPredicator", Error, true);
     public static readonly DiagnosticDescriptor Accessibility =
-        new("ZPRD0009", "Generator model type is not accessible", "Make '{0}' accessible to the generated fields class", "ZenPredicator", Error, true);
+        new("ZPRD0009", "Unsupported generator model type", "Use an accessible top-level type for '{0}' when generating fields", "ZenPredicator", Error, true);
     public static readonly DiagnosticDescriptor GeneratedField =
         new("ZPRD0010", "Use generated field", "Replace the selector with '{0}'", "ZenPredicator", Info, true);
     public static readonly DiagnosticDescriptor Declaration =

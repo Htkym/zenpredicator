@@ -22,7 +22,7 @@ internal static partial class ModelReader
             var entity = context.TargetSymbol as INamedTypeSymbol ??
                 attribute.ConstructorArguments.FirstOrDefault().Value as INamedTypeSymbol;
             var location = attribute.ApplicationSyntaxReference?.GetSyntax(token).GetLocation() ?? context.TargetNode.GetLocation();
-            if (entity is null || !Accessible(entity, compilation))
+            if (entity is null || entity.ContainingType is not null || !Accessible(entity, compilation))
             {
                 results.Add(new(Error: Issue.At(9, entity?.Name ?? "entity", location)));
                 continue;
@@ -94,11 +94,14 @@ internal static partial class ModelReader
             result.TypeArguments[1] is not INamedTypeSymbol args || args.NullableAnnotation == NullableAnnotation.Annotated)
             return Invalid($"use a parameterless static partial method returning {resultType}<TEntity, TArgs> in a top-level static partial class", location);
 
+        if (owner.GetMembers(method.Name).Length > 1)
+            return Invalid("choose a unique predicate or query method name", location);
+
         if (!HelpersAvailable(owner, method.Name, queryAttribute is not null))
             return Invalid("choose a name that leaves the generated members available", location);
 
         var properties = Properties(entity, compilation).Where(p => Scalar(p.Type)).ToDictionary(p => p.Name, StringComparer.Ordinal);
-        var arguments = args.IsTupleType ? [] : ArgumentProperties(args, compilation).ToArray();
+        var arguments = args.IsTupleType ? [] : ArgumentProperties(args, compilation, owner).ToArray();
         var members = (args.IsTupleType
             ? args.TupleElements.Select(f => (f.Name, f.Type))
             : arguments.Select(p => (p.Name, p.Type))).ToArray();
@@ -310,26 +313,26 @@ internal static partial class ModelReader
         return new(property.Name, property.Type.ToDisplayString(TypeFormat), column, Nullable(property.Type));
     }
 
-    private static IEnumerable<IPropertySymbol> ArgumentProperties(INamedTypeSymbol type, Compilation compilation)
+    private static IEnumerable<IPropertySymbol> ArgumentProperties(INamedTypeSymbol type, Compilation compilation, INamedTypeSymbol owner)
     {
-        var properties = Properties(type, compilation, input: true);
+        var properties = Properties(type, compilation, owner);
         return type.TypeKind == TypeKind.Interface
-            ? properties.Concat(type.AllInterfaces.SelectMany(parent => Properties(parent, compilation, input: true)))
+            ? properties.Concat(type.AllInterfaces.SelectMany(parent => Properties(parent, compilation, owner)))
             : properties;
     }
 
-    private static IEnumerable<IPropertySymbol> Properties(INamedTypeSymbol type, Compilation compilation, bool input = false)
+    private static IEnumerable<IPropertySymbol> Properties(INamedTypeSymbol type, Compilation compilation, INamedTypeSymbol? argumentOwner = null)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var current = type; current != null; current = current.BaseType)
         {
-            var canHideBaseMember = !input && current.BaseType is { SpecialType: SpecialType.None };
+            var canHideBaseMember = argumentOwner is null && current.BaseType is { SpecialType: SpecialType.None };
             foreach (var member in current.GetMembers())
             {
                 if (member is IPropertySymbol { IsStatic: false, IsIndexer: false, GetMethod: { } getter } property &&
-                    property.CanBeReferencedByName && compilation.IsSymbolAccessibleWithin(getter, compilation.Assembly))
+                    property.CanBeReferencedByName && compilation.IsSymbolAccessibleWithin(getter, (ISymbol?)argumentOwner ?? compilation.Assembly))
                 {
-                    if (seen.Add(property.Name) && (input || property.RefKind == RefKind.None))
+                    if (seen.Add(property.Name) && (argumentOwner is not null || property.RefKind == RefKind.None))
                         yield return property;
                 }
                 else if (canHideBaseMember && member.CanBeReferencedByName &&

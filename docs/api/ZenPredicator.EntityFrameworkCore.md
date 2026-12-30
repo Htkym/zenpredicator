@@ -1,6 +1,6 @@
-# ZenPredicator.EntityFrameworkCore 0.1.0
+# ZenPredicator.EntityFrameworkCore 0.2.0
 
-C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.EntityFrameworkCore and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.EntityFrameworkCore.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt)
+C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.EntityFrameworkCore and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.EntityFrameworkCore.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt)
 
 ## Share filters and mappings between EF Core and parameterized SQL
 
@@ -12,4 +12,4 @@ Import `Microsoft.EntityFrameworkCore` and `ZenPredicator`. Add a matching relat
 - `spec.ForCount()` removes ordering, selected fields and offset paging. Cursor restrictions remain part of the filter. Use a unique key for stable pages.
 - SQLite decimal ordering relies on `EF_DECIMAL`. Dynamic EF queries are outside the Native AOT precompiled query check.
 
-[SQLite walkthrough](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/getting-started.md) · [Mappings and paging](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/query-contract.md)
+[SQLite walkthrough](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/getting-started.md) · [Mappings and paging](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/query-contract.md)

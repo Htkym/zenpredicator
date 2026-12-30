@@ -1,6 +1,6 @@
-# ZenPredicator.Abstractions 0.1.0
+# ZenPredicator.Abstractions 0.2.0
 
-C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.Abstractions and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.Abstractions.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt)
+C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.Abstractions and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.Abstractions.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt)
 
 ## Model a missing input, a NULL value or a reusable specification
 
@@ -11,4 +11,4 @@ C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator.Abstractio
 
 This package provides contracts. Install `ZenPredicator` in a project that invokes `Filter.For<T>()`, builds expressions or runs the bundled source generator. Add the SQL package for `[ZenQuery]` and `[ZenWhere]`.
 
-[Optional values and scoped filters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/query-contract.md)
+[Optional values and scoped filters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/query-contract.md)

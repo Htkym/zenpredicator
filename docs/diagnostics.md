@@ -6,13 +6,13 @@ The `ZenPredicator` package includes the C# generator and analyzer. Add `ZenPred
 | --- | --- | --- |
 | ZPRD0001 | Error | Select a property or field path rooted at the lambda parameter. Move computations outside the selector. |
 | ZPRD0002 | Error | Use `ToSql` for a predicate containing `RawSql`. Use typed conditions for EF Core. |
-| ZPRD0003 | Error | Use a fixed SQL fragment with composite placeholders. Pass values as separate arguments. |
+| ZPRD0003 | Error | Choose **Bind SQL parameters** for simple comparisons. For example, change `RawSql($"id = {id}")` to `RawSql("id = {0}", id)`. Review quoted, formatted or dynamic SQL manually. |
 | ZPRD0004 | Warning, opt-in | Compile a `ScopedFilter<T>` with a mandatory condition when the optional filter could be empty. |
 | ZPRD0005 | Warning | Specify how to group mixed AND and OR conditions. The editor fix preserves left association with `AndGroup` or `OrGroup`. |
 | ZPRD0006 | Warning | Check the execution plan when using `TrimColumn` or `IgnoreCase`. PostgreSQL can use `ILIKE` for `IgnoreCase`. |
 | ZPRD0007 | Warning | Pass a nonempty collection, or use an explicit constant predicate. Empty `In` matches none and empty `NotIn` matches all. |
 | ZPRD0008 | Error | Choose a nonblank identifier without NUL that fits the target database limits. |
-| ZPRD0009 | Error | Use an accessible, non-generic model type. Check the accessibility of its containing types. |
+| ZPRD0009 | Error | Use an accessible, non-generic model. Declare `[ZenEntity]` types at the top level. |
 | ZPRD0010 | Info | Use the [compatible generated field](#when-can-i-replace-a-selector-with-a-generated-field) for this selector. The editor fix updates named arguments. |
 | ZPRD0011 | Error | Check the static predicate or SELECT signature, member types, operators, paging keys and selected dialects. |
 | ZPRD0012 | Off | Choose **Extract compiled predicate** on a supported `ToSql` call to generate a reusable fixed plan. |
@@ -85,19 +85,20 @@ dotnet_diagnostic.ZPRD0012.severity = suggestion
 Choose **Extract compiled predicate** in the editor's quick actions on `ToSql` to apply the change.
 
 Use a non-generic static method returning `string` in a top-level, non-generic static class. Its body has three statements.
-It first stores
-`Filter.For<T>().Equal(...).NotEqual(...).Contains(...).ToSql(...)` in a local, then calls `ApplyTo(command)`
-and returns the local's `Text`. Use generated fields from a local `[ZenEntity]`, integer keys, a string search term
-and a fixed built-in dialect. Pass the command as a parameter. Use input parameters or their direct properties
-for the three values. Omit the map or use the generated `CreateMap()` for the same entity.
-The action adds a private `[ZenPredicate]` declaration and switches the method to the generated plan.
+Store the result of `Filter.For<T>().Equal(...).ToSql(...)` in a local, call `ApplyTo(command)` on it and return its `Text`.
+Chain one or more conditions on distinct generated fields from a local `[ZenEntity]`.
+Use `Equal`, `NotEqual` or literal `Contains`, `StartsWith` and `EndsWith` with default options.
+Supply a fixed built-in dialect. Pass the command as a parameter and read the values from parameters or their direct properties.
+Omit the map or use the generated `CreateMap()` for the same entity.
+The action adds a private `[ZenPredicate]` declaration. A single condition uses a private argument type. Multiple conditions use a named tuple.
+Review the generated SQL before depending on exact text or parameter counts. A fixed plan can bind a NULL where a dynamic filter emits `IS NULL`.
 
 Keep dynamic filters for conditional branches, custom mappings and other input shapes. The editor omits the suggestion
 if it cannot establish that the rewrite preserves the query, or if the replacement would remove comments.
 
 ## Fix ZPRD0011 in a generated query
 
-- Use `CompiledPredicate<TEntity, TArgs>` with `[ZenPredicate]` or `CompiledQuery<TEntity, TArgs>` with `[ZenQuery]`. Declare only one of these attributes on the method.
+- Use `CompiledPredicate<TEntity, TArgs>` with `[ZenPredicate]` or `CompiledQuery<TEntity, TArgs>` with `[ZenQuery]`. Declare only one of these attributes on the method and give it a unique name without overloads.
 - Check the argument name and type for each `ZenWhere`. Use an array for `In` or `NotIn`, a pair of bounds for `Between` and a string for literal matching.
 - Select distinct readable properties. For paging, provide `ZenOrderBy` and distinct `int` argument names for `Skip` and `Take`.
 - Exclude SQLite for comparisons that require a different storage representation, such as `DateTimeOffset` ranges.
@@ -108,4 +109,4 @@ See [the full declaration and provider requirements](generated-queries.md).
 
 ## Build plan
 
-Building a package consumer writes `obj/ZenPredicatorPlan.md` with the field mappings, SQL templates, slots and NULL comparisons. Set `<ZenPredicatorEmitPlan>false</ZenPredicatorEmitPlan>` in the project to disable the file. The property controls plan output independently of field generation.
+A project with ZenPredicator declarations writes `ZenPredicatorPlan.md` in each target framework’s intermediate directory. The first framework also writes the shared copy at `obj/ZenPredicatorPlan.md` by default. It lists field mappings, SQL templates, parameter slots and NULL comparisons. Set `<ZenPredicatorEmitPlan>false</ZenPredicatorEmitPlan>` in the project to disable the file. The property controls plan output independently of field generation.

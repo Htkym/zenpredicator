@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly><name>ZenPredicator.Sql</name></assembly>
+  <members>
+    <member name="T:ZenPredicator.CompiledPredicate`2"><summary>A reusable predicate plan. Bind values separately for each request.</summary></member>
+    <member name="M:ZenPredicator.CompiledPredicate`2.GetSql(ZenPredicator.SqlDialectKind)"><summary>Returns the generated SQL text for the selected dialect without binding any values.</summary></member>
+    <member name="M:ZenPredicator.CompiledPredicate`2.ToExpression(`1)"><summary>Creates a fresh LINQ expression with a snapshot of the supplied arguments.</summary></member>
+    <member name="M:ZenPredicator.CompiledPredicate`2.Prepare(System.Data.IDbCommand,ZenPredicator.SqlDialectKind)"><summary>Creates reusable parameter slots owned by one command. Do not bind concurrently.</summary></member>
+    <member name="M:ZenPredicator.CompiledPredicate`2.ApplyTo(System.Data.IDbCommand,ZenPredicator.SqlDialectKind,`1)"><summary>Adds the parameters to the supplied command without executing it.</summary></member>
+    <member name="T:ZenPredicator.SqlDialectKind"><summary>Identifies the SQL dialect used by a generated plan.</summary></member>
+    <member name="T:ZenPredicator.NullSemanticsMode"><summary>Selects how SQL comparisons handle null values.</summary></member>
+    <member name="T:ZenPredicator.InExpansionStrategy"><summary>Selects how membership values are represented in SQL.</summary></member>
+    <member name="T:ZenPredicator.SqlDialect"><summary>Selects identifier quoting, parameters and SQL syntax for a database.</summary></member>
+    <member name="T:ZenPredicator.SqlCompileOptions"><summary>Controls SQL translation, null semantics and parameter naming.</summary></member>
+    <member name="P:ZenPredicator.SqlCompileOptions.EmptyFilterBehavior"><summary>Controls what happens when translating a filter with no conditions.</summary></member>
+    <member name="T:ZenPredicator.EntityMap`1"><summary>Immutable table and column mappings for one entity. Reuse across requests.</summary></member>
+    <member name="T:ZenPredicator.EntityMapBuilder`1"><summary>Configures column names and conversions. Set a table for full SELECT generation.</summary></member>
+    <member name="M:ZenPredicator.EntityMapBuilder`1.Table(System.String,System.String)"><summary>Sets the table name and optional schema for generated SELECT statements.</summary></member>
+    <member name="M:ZenPredicator.EntityMapBuilder`1.Column``1(System.Linq.Expressions.Expression{System.Func{`0,``0}},System.String,System.Nullable{System.Data.DbType},System.Nullable{System.Int32},System.Nullable{System.Byte},System.Nullable{System.Byte},System.Boolean,System.Nullable{System.Boolean},System.Func{System.Object,System.Object})"><summary>Associates a typed field with a SQL column and optional provider metadata.</summary></member>
+    <member name="M:ZenPredicator.EntityMapBuilder`1.Column``1(ZenPredicator.FieldRef{`0,``0},System.String,System.Nullable{System.Data.DbType},System.Nullable{System.Int32},System.Nullable{System.Byte},System.Nullable{System.Byte},System.Boolean,System.Nullable{System.Boolean},System.Func{System.Object,System.Object})"><summary>Associates a typed field with a SQL column and optional provider metadata.</summary></member>
+    <member name="M:ZenPredicator.EntityMapBuilder`1.Column(ZenPredicator.ColumnMapping)"><summary>Associates a typed field with a SQL column and optional provider metadata.</summary></member>
+    <member name="M:ZenPredicator.EntityMapBuilder`1.Build"><summary>Creates an immutable snapshot of the configured mappings.</summary></member>
+    <member name="T:ZenPredicator.InPredicate`2"><summary>Describes a membership check against a snapshot of values.</summary></member>
+    <member name="M:ZenPredicator.InPredicate`2.ToSql(ZenPredicator.ISqlDialect,ZenPredicator.SqlCompileOptions)"><summary>Renders SQL and a separate parameter collection for the specified dialect.</summary></member>
+    <member name="M:ZenPredicator.InPredicate`2.ToSql(ZenPredicator.ISqlDialect,ZenPredicator.EntityMap{`0},ZenPredicator.SqlCompileOptions)"><summary>Renders SQL and a separate parameter collection for the specified dialect.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.In``2(ZenPredicator.FieldRef{``0,``1},ZenPredicator.FrozenValues{``1})"><summary>Matches values in a snapshot of the input. An empty input matches no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.NotIn``2(ZenPredicator.FieldRef{``0,``1},ZenPredicator.FrozenValues{``1})"><summary>Excludes values in a snapshot of the input. An empty input excludes no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.In``2(ZenPredicator.FieldRef{``0,``1},System.ReadOnlySpan{``1})"><summary>Matches values in a snapshot of the input. An empty input matches no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.NotIn``2(ZenPredicator.FieldRef{``0,``1},System.ReadOnlySpan{``1})"><summary>Excludes values in a snapshot of the input. An empty input excludes no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.In``2(ZenPredicator.FieldRef{``0,``1},``1[])"><summary>Matches values in a snapshot of the input. An empty input matches no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.NotIn``2(ZenPredicator.FieldRef{``0,``1},``1[])"><summary>Excludes values in a snapshot of the input. An empty input excludes no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.In``2(ZenPredicator.FieldRef{``0,``1},System.Collections.Generic.IEnumerable{``1})"><summary>Matches values in a snapshot of the input. An empty input matches no rows.</summary></member>
+    <member name="M:ZenPredicator.MembershipExtensions.NotIn``2(ZenPredicator.FieldRef{``0,``1},System.Collections.Generic.IEnumerable{``1})"><summary>Excludes values in a snapshot of the input. An empty input excludes no rows.</summary></member>
+    <member name="T:ZenPredicator.PreparedBinding`1"><summary>Holds the parameter slots for a single command. Do not share across concurrent operations.</summary></member>
+    <member name="M:ZenPredicator.PreparedBinding`1.Bind(`0)"><summary>Updates the parameters of the associated command with the supplied values.</summary></member>
+    <member name="T:ZenPredicator.PreparedMembership`1"><summary>Holds command-specific slots for a membership predicate.</summary></member>
+    <member name="M:ZenPredicator.PreparedMembership`1.Bind(`0)"><summary>Updates the parameters of the associated command with the supplied values.</summary></member>
+    <member name="T:ZenPredicator.PreparedPair"><summary>Binds two integer keys to the same command on repeated calls.</summary></member>
+    <member name="M:ZenPredicator.PreparedPair.Bind(System.ValueTuple{System.Int32,System.Int32})"><summary>Updates the parameters of the associated command with the supplied values.</summary></member>
+    <member name="M:ZenPredicator.PreparedPair.Bind(System.Int32,System.Int32)"><summary>Updates the parameters of the associated command with the supplied values.</summary></member>
+    <member name="T:ZenPredicator.ZenPlanAttribute"><summary>Generates a named plan from a static Define method.</summary></member>
+    <member name="T:ZenPredicator.IQueryPlan`2"><summary>Describes conditions for the source generator. Use Filter.For for runtime composition.</summary></member>
+    <member name="T:ZenPredicator.SqlCompiler"><summary>Renders parameterized SQL without opening a connection or executing a query.</summary></member>
+    <member name="M:ZenPredicator.SqlCompiler.ToSql``1(ZenPredicator.Filter{``0},ZenPredicator.ISqlDialect,ZenPredicator.SqlCompileOptions)"><summary>Renders SQL and a separate parameter collection for the specified dialect.</summary></member>
+    <member name="M:ZenPredicator.SqlCompiler.ToSql``1(ZenPredicator.ScopedFilter{``0},ZenPredicator.ISqlDialect,ZenPredicator.SqlCompileOptions)"><summary>Renders SQL and a separate parameter collection for the specified dialect.</summary></member>
+    <member name="M:ZenPredicator.SqlCompiler.ToSql``1(ZenPredicator.ScopedFilter{``0},ZenPredicator.ISqlDialect,ZenPredicator.EntityMap{``0},ZenPredicator.SqlCompileOptions)"><summary>Renders SQL and a separate parameter collection for the specified dialect.</summary></member>
+    <member name="M:ZenPredicator.SqlCompiler.ToSql``1(ZenPredicator.Filter{``0},ZenPredicator.ISqlDialect,ZenPredicator.EntityMap{``0},ZenPredicator.SqlCompileOptions)"><summary>Renders SQL and a separate parameter collection for the specified dialect.</summary></member>
+    <member name="M:ZenPredicator.SqlCompiler.ToSql``1(ZenPredicator.QuerySpec{``0},ZenPredicator.ISqlDialect,ZenPredicator.EntityMap{``0},ZenPredicator.SqlCompileOptions)"><summary>Renders a complete SELECT. The entity map must include a table name.</summary></member>
+    <member name="T:ZenPredicator.SqlPattern"><summary>Escapes literal text for dialect-specific LIKE patterns.</summary></member>
+    <member name="T:ZenPredicator.SqlPredicateResult"><summary>Contains the SQL text and its bound parameters for one operation.</summary></member>
+    <member name="M:ZenPredicator.SqlPredicateResult.PrepareSets"><summary>Prepares collection payloads for repeated use within one operation.</summary></member>
+    <member name="M:ZenPredicator.SqlPredicateResult.ApplyTo(System.Data.IDbCommand)"><summary>Adds the parameters to the supplied command without executing it.</summary></member>
+    <member name="P:ZenPredicator.SqlPredicateResult.WhereClause"><summary>Gets the SQL predicate with its WHERE keyword, or an empty string for an empty result.</summary></member>
+    <member name="T:ZenPredicator.SqlTemplate"><summary>Inserts predicates into trusted SQL at explicit template markers.</summary></member>
+    <member name="M:ZenPredicator.SqlTemplate.Compile(System.String)"><summary>Compiles a trusted SQL template for repeated use with new parameter values.</summary></member>
+    <member name="M:ZenPredicator.SqlTemplate.Apply(System.String,ZenPredicator.SqlPredicateResult)"><summary>Inserts the predicate into the template and returns SQL text. Bind the predicate parameters separately.</summary></member>
+    <member name="T:ZenPredicator.CompiledSqlTemplate"><summary>Reuses a parsed SQL template across predicate applications.</summary></member>
+    <member name="M:ZenPredicator.CompiledSqlTemplate.Apply(ZenPredicator.SqlPredicateResult@)"><summary>Returns the SQL text for this predicate. Bind the predicate parameters separately.</summary></member>
+    <member name="T:ZenPredicator.ZenOperator"><summary>Selects the generated comparison or search operation for a member.</summary></member>
+    <member name="T:ZenPredicator.ZenWhereAttribute"><summary>Overrides the default equality condition on a generated plan.</summary></member>
+    <member name="T:ZenPredicator.ZenNpgsqlBindingAttribute"><summary>Requests typed Npgsql parameter binding for supported integer plans.</summary></member>
+    <member name="T:ZenPredicator.ZenQueryAttribute"><summary>Generates a parameterized SELECT and a matching query specification.</summary></member>
+    <member name="P:ZenPredicator.ZenQueryAttribute.Table"><summary>Gets the table name used for the generated SELECT.</summary></member>
+    <member name="T:ZenPredicator.ZenOrderByAttribute"><summary>Appends a sort field to a generated SELECT plan.</summary></member>
+    <member name="T:ZenPredicator.CompiledQuery`2"><summary>A reusable SELECT plan with a matching query specification.</summary></member>
+    <member name="M:ZenPredicator.CompiledQuery`2.GetSql(ZenPredicator.SqlDialectKind)"><summary>Returns the generated SQL text for the selected dialect without binding any values.</summary></member>
+    <member name="M:ZenPredicator.CompiledQuery`2.ToQuerySpec(`1)"><summary>Builds a specification with this call's arguments, selected fields, ordering and paging.</summary></member>
+    <member name="M:ZenPredicator.CompiledQuery`2.Prepare(System.Data.IDbCommand,ZenPredicator.SqlDialectKind)"><summary>Creates reusable parameter slots owned by one command. Do not bind concurrently.</summary></member>
+    <member name="M:ZenPredicator.CompiledQuery`2.ApplyTo(System.Data.IDbCommand,ZenPredicator.SqlDialectKind,`1)"><summary>Sets the command text and adds parameters without executing the command.</summary></member>
+  </members>
+</doc>

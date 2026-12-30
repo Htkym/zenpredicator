@@ -1,4 +1,4 @@
-using Dapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Zendiator;
@@ -7,28 +7,38 @@ using ZenEcosystemCqrs;
 
 var services = new ServiceCollection();
 services.AddScoped(_ => new SqliteConnection("Data Source=:memory:"));
+services.AddScoped<OrdersDb>();
 services.AddScoped<ISpecification<Order>>(_ => new TenantOrders(7));
 services.AddZendiator();
 await using var provider = services.BuildServiceProvider(validateScopes: true);
 await using var scope = provider.CreateAsyncScope();
 var connection = scope.ServiceProvider.GetRequiredService<SqliteConnection>();
 await connection.OpenAsync();
-await connection.ExecuteAsync("CREATE TABLE Orders (Id INTEGER PRIMARY KEY, TenantId INTEGER, Total INTEGER)");
-await connection.ExecuteAsync("INSERT INTO Orders VALUES (@Id, @TenantId, @Total)", new Order[]
-{
-    new(1, 7, 70), new(2, 7, 20), new(3, 7, 30), new(4, 8, 25), new(5, 7, 10)
-});
+var db = scope.ServiceProvider.GetRequiredService<OrdersDb>();
+await db.Database.EnsureCreatedAsync();
+db.Orders.AddRange(new Order(1, 7, 70), new Order(2, 7, 20), new Order(3, 7, 30),
+    new Order(4, 8, 25), new Order(5, 7, 10));
+await db.SaveChangesAsync();
 
 var mediator = scope.ServiceProvider.GetRequiredService<IZendiator>();
+ValueTask<SearchResult> Search(SearchOrders input)
+{
+    var validation = SearchValidator.ValidateFirst(input);
+    return validation.IsValid
+        ? mediator.SendAsync(input)
+        : ValueTask.FromResult(new SearchResult([], validation[0].PropertyPath));
+}
+
 var request = new SearchOrders(20, 80, 2, "total");
-var byTotal = await mediator.SendAsync(request);
-var byId = await mediator.SendAsync(request with { SortBy = "id" });
-if (byTotal.Ids is not [2, 3] || byId.Ids is not [1, 2])
+var byTotal = await Search(request);
+var byId = await Search(request with { SortBy = "id" });
+if (byTotal.Orders is not [{ Id: 2, Total: 20 }, { Id: 3, Total: 30 }] ||
+    byId.Orders is not [{ Id: 1, Total: 70 }, { Id: 2, Total: 20 }])
 {
     throw new InvalidOperationException("Unexpected scoped results.");
 }
 
-Console.WriteLine($"By total [{string.Join(", ", byTotal.Ids)}], by ID [{string.Join(", ", byId.Ids)}].");
+Console.WriteLine($"By total [{string.Join(", ", byTotal.Orders.Select(x => x.Id))}], by ID [{string.Join(", ", byId.Orders.Select(x => x.Id))}].");
 foreach (var (invalid, field) in new[]
 {
     (request with { Minimum = -1 }, nameof(SearchOrders.Minimum)),
@@ -37,8 +47,8 @@ foreach (var (invalid, field) in new[]
     (request with { SortBy = "tenant" }, nameof(SearchOrders.SortBy))
 })
 {
-    var result = await mediator.SendAsync(invalid);
-    if (result.InvalidField != field || result.Ids.Count != 0)
+    var result = await Search(invalid);
+    if (result.InvalidField != field || result.Orders.Count != 0)
     {
         throw new InvalidOperationException($"Expected rejection of {field}.");
     }

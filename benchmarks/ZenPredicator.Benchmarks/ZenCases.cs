@@ -72,6 +72,12 @@ internal sealed partial class SqlCases
 
         yield return Create("P05", "ZenPredicator-static",
             tenant => OrderQueries.ByTenantAndStatus().ToExpression((tenant, Data.Status)), PredicateCases.CheckPair);
+        yield return Create("P05-spec", "ZenPredicator", tenant => OrderQueries.SelectIds().ToQuerySpec((tenant, Data.Status)),
+            (tenant, spec) =>
+            {
+                Data.Ensure(spec.SelectedFields is [{ PropertyPath: nameof(Order.Id) }]);
+                PredicateCases.CheckPair(tenant, spec.Filter.ToExpression());
+            });
         yield return Create("P06", "ZenPredicator", tenant => filters[tenant - 1].ToSql(SqlDialect.Sqlite, map), CheckResult);
         yield return Create("P06", "ZenPredicator-new", tenant => filters[tenant - 1].ToSql(SqlDialect.Sqlite, map, uncached), CheckResult);
         yield return Create("P07", "ZenPredicator", tenant => SqlTemplate.Apply(Data.Select + "/*where*/", results[tenant - 1]),

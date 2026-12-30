@@ -51,4 +51,7 @@ internal sealed record Issue(int Id, string Argument, string Path, TextSpan Span
 
 internal sealed record Input(EntityModel? Entity = null, PredicateModel? Predicate = null, Issue? Error = null);
 
-internal sealed record Output(string Name, string Source, string Plan, Issue? Error = null);
+internal sealed record Output(string Name, string Source, string Plan, Issue? Error = null)
+{
+    public override int GetHashCode() => Error?.GetHashCode() ?? StringComparer.Ordinal.GetHashCode(Name);
+}

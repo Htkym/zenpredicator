@@ -2,10 +2,10 @@
 
 Apply shared predicates, projections and keyset pagination to IQueryable with EF Core 10 or 11. Reuse relational column names and value converters when generating SQL for Dapper or ADO.NET.
 
-Version 0.1.0 supports .NET 10 and .NET 11 projects. MIT license.
+Version 0.2.0 supports .NET 10 and .NET 11 projects. MIT license.
 
 ```sh
-dotnet add package ZenPredicator.EntityFrameworkCore --version 0.1.0
+dotnet add package ZenPredicator.EntityFrameworkCore --version 0.2.0
 ```
 
 ## Apply a filter to a DbSet
@@ -34,8 +34,8 @@ public static class Search
 
 ## Use the same mapping with Dapper
 
-Create `db.Model.CreateEntityMap<Order>()` once per EF model and pass it to `ToSql`. Add [ZenPredicator.Dapper](https://www.nuget.org/packages/ZenPredicator.Dapper/0.1.0) for `ToDapperParameters`. The [SQLite sample](https://github.com/Htkym/zenpredicator/blob/v0.1.0/samples/StandaloneEfAndDapper/Program.cs) verifies both results and shows column mapping. See [provider semantics](https://github.com/Htkym/zenpredicator/blob/v0.1.0/docs/query-contract.md#provider-semantics) for collation and decimal handling.
+Create `db.Model.CreateEntityMap<Order>()` once per EF model and pass it to `ToSql`. Add [ZenPredicator.Dapper](https://www.nuget.org/packages/ZenPredicator.Dapper/0.2.0) for `ToDapperParameters`. The [SQLite sample](https://github.com/Htkym/zenpredicator/blob/v0.2.0/samples/StandaloneEfAndDapper/Program.cs) verifies both results and shows column mapping. See [provider semantics](https://github.com/Htkym/zenpredicator/blob/v0.2.0/docs/query-contract.md#provider-semantics) for collation and decimal handling.
 
 ## Documentation
 
-[ZenPredicator.EntityFrameworkCore reference](https://github.com/Htkym/zenpredicator/blob/v0.1.0/docs/api/ZenPredicator.EntityFrameworkCore.md) · [API guide](https://github.com/Htkym/zenpredicator/blob/v0.1.0/docs/recipes.md) · [日本語](https://github.com/Htkym/zenpredicator/blob/v0.1.0/README.ja.md) · [AI index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt) · [Issues](https://github.com/Htkym/zenpredicator/issues)
+[ZenPredicator.EntityFrameworkCore reference](https://github.com/Htkym/zenpredicator/blob/v0.2.0/docs/api/ZenPredicator.EntityFrameworkCore.md) · [API guide](https://github.com/Htkym/zenpredicator/blob/v0.2.0/docs/recipes.md) · [日本語](https://github.com/Htkym/zenpredicator/blob/v0.2.0/README.ja.md) · [AI index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt) · [Issues](https://github.com/Htkym/zenpredicator/issues)

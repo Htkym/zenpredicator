@@ -10,6 +10,8 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)docs/api/$(AssemblyName).xml" Condition="'$(IncludeBuildOutput)' != 'false'"
+          Link="$(AssemblyName).xml" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="lib/net10.0/;lib/net11.0/" />
     <None Include="$(MSBuildThisFileDirectory)docs/packages/$(MSBuildProjectName).md" Pack="true" PackagePath="/README.md" />
     <None Include="$(MSBuildThisFileDirectory)docs/api/$(MSBuildProjectName).md" Pack="true" PackagePath="/AGENTS.md" />
   </ItemGroup>

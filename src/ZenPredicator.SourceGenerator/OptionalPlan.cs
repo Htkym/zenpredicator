@@ -21,6 +21,7 @@ internal static partial class Emitter
         if (count > 3 || slots.Any(s => s.Operation != "Contains" && s.Field.Type != "int"))
         {
             plan.AppendLine("|- Dynamic filter with optional conditions");
+            Document(text, 4, "Binds the mandatory and specified optional conditions.");
             text.AppendLine($"    {method.Access} static {Z}SqlPredicateResult {Identifier(method.Name)}({method.Args} values, {Z}SqlDialect dialect)");
             text.AppendLine("    {");
             text.AppendLine($"        var filter = {Z}Filter.For<{method.Type}>();");
@@ -43,14 +44,17 @@ internal static partial class Emitter
         else
         {
             var name = method.Name + "Predicate";
+            Document(text, 4, "Binds the mandatory and specified optional conditions.");
             text.AppendLine($"    {method.Access} static {name} {Identifier(method.Name)}({method.Args} values, {Z}SqlDialect dialect) => new(values, dialect);");
             text.AppendLine();
+            Document(text, 4, "Holds the SQL predicate and its parameter values.");
             text.AppendLine($"    {method.Access} readonly struct {name}");
             text.AppendLine("    {");
             text.AppendLine($"        private readonly {Z}SqlDialectKind _dialect;");
             foreach (var slot in slots)
                 text.AppendLine($"        private readonly {(slot.Operation == "Contains" ? "string?" : slot.Type)} _v{slot.Slot};");
             text.AppendLine("        private readonly string? _text;");
+            Document(text, 8, "Gets the parameterized SQL predicate.");
             text.AppendLine("        public string Text => _text ?? throw new global::System.InvalidOperationException(\"Uninitialized predicate.\");");
             text.AppendLine();
             text.AppendLine($"        internal {name}({method.Args} values, {Z}SqlDialect dialect)");
@@ -105,6 +109,7 @@ internal static partial class Emitter
             }
             text.AppendLine("        }");
             text.AppendLine();
+            Document(text, 8, "Adds the predicate parameters to the command.");
             text.AppendLine("        public void ApplyTo(global::System.Data.IDbCommand command)");
             text.AppendLine("        {");
             text.AppendLine("            _ = Text;");
@@ -145,6 +150,6 @@ internal static partial class Emitter
         }
         text.AppendLine("    }");
         text.AppendLine("}");
-        return new(Qualified(method.Namespace, method.Class) + "." + method.Name, text.ToString(), plan.ToString());
+        return new(Qualified(method.Namespace, method.Class) + "." + method.Name, Finish(text), plan.ToString());
     }
 }

@@ -1,6 +1,6 @@
 # Reuse SQL text, IN values and Npgsql parameters
 
-ZenPredicator 0.1.0 · .NET 10 and .NET 11 · namespace `ZenPredicator`
+ZenPredicator 0.2.0 · .NET 10 and .NET 11 · namespace `ZenPredicator`
 
 | What changes between calls? | What to keep | What to do for each call |
 |---|---|---|
@@ -13,7 +13,7 @@ ZenPredicator 0.1.0 · .NET 10 and .NET 11 · namespace `ZenPredicator`
 
 ## Run the example without a server
 
-Use a console project with `ZenPredicator.Sql` 0.1.0. The core dependency includes the C# source generator.
+Use a console project with `ZenPredicator.Sql` 0.2.0. The core dependency includes the C# source generator.
 Add `Npgsql` 10.0.3 for .NET 10 or 11.0.0 for .NET 11. The example uses disconnected commands.
 It prints `True 11`, `29` and `11 8`. The snapshot keeps the first ID even after the original array changes.
 The last command reuses that snapshot and changes the tenant parameter.
