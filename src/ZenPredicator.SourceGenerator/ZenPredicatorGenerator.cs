@@ -46,7 +46,8 @@ public sealed class ZenPredicatorGenerator : IIncrementalGenerator
                 else
                     ctx.AddSource(output.Name + ".g.cs", output.Source);
             }
-            ctx.AddSource("ZenPredicator.Plan.g.cs", Emitter.Plan(outputs));
+            if (outputs.Length > 0)
+                ctx.AddSource("ZenPredicator.Plan.g.cs", Emitter.Plan(outputs));
         });
     }
 

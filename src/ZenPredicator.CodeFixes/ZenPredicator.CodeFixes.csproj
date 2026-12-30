@@ -8,8 +8,8 @@
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <DevelopmentDependency>true</DevelopmentDependency>
-    <Description>Roslyn code fixes for ZenPredicator diagnostics ZPRD0005, ZPRD0010 and ZPRD0012. Make AND/OR grouping explicit, switch to generated fields or extract a compiled predicate in C# editors.</Description>
-    <PackageTags>roslyn;code-fix;analyzer;zprd0005;zprd0010;zprd0012</PackageTags>
+    <Description>Roslyn code fixes for ZenPredicator diagnostics ZPRD0003, ZPRD0005, ZPRD0010 and ZPRD0012. Bind raw SQL parameters, make AND/OR grouping explicit, switch to generated fields or extract a compiled predicate in C# editors.</Description>
+    <PackageTags>roslyn;code-fix;analyzer;zprd0003;zprd0005;zprd0010;zprd0012</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />

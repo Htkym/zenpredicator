@@ -1,6 +1,6 @@
 # Database and runtime compatibility
 
-ZenPredicator 0.1.0 targets .NET 10 and .NET 11. Use the EF Core major version that matches your target.
+ZenPredicator 0.2.0 targets .NET 10 and .NET 11. Use the EF Core major version that matches your target.
 The source generator, analyzer and editor fixes run in the compiler or IDE. The application supplies the database
 driver, connection and transaction.
 
@@ -14,7 +14,7 @@ driver, connection and transaction.
 | MySQL 8.4.13 and MariaDB 11.8.10 | SQL and Dapper with MySqlConnector 3.1.0 | Select the matching dialect. Keep the provider's parameter aliases distinct. |
 | Oracle Free 23.26.4 | SQL and Dapper with Oracle.ManagedDataAccess.Core 23.26.401 | Enable named binding. An empty string is NULL in Oracle. |
 
-The versions above describe the configurations used for 0.1.0. MySQL, MariaDB and Oracle have narrower coverage
+The integration suite checks SQLite, PostgreSQL and SQL Server. MySQL, MariaDB and Oracle have narrower coverage
 for paging, generated queries, literal matching and null handling. Check EF Core translations separately on those engines.
 For array limits, NULL semantics, wildcard escaping and case sensitivity, see [provider semantics](query-contract.md#provider-semantics).
 
@@ -37,7 +37,7 @@ Install the [native build prerequisites](https://learn.microsoft.com/dotnet/core
 In an empty .NET 10 console project, install these packages. Use Microsoft.Data.Sqlite 11.0.1 for .NET 11.
 
 ```sh
-dotnet add package ZenPredicator.Dapper --version 0.1.0
+dotnet add package ZenPredicator.Dapper --version 0.2.0
 dotnet add package Dapper.AOT --version 1.1.0
 dotnet add package Microsoft.Data.Sqlite --version 10.0.16
 ```

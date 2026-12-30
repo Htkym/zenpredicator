@@ -1,6 +1,6 @@
 # ZenPredicator API guide for EF Core, Dapper and ADO.NET
 
-ZenPredicator 0.1.0 targets .NET 10 and .NET 11. Import `ZenPredicator`. Use [the runnable SQLite sample](../samples/StandaloneEfAndDapper/Program.cs) to check a complete query. [日本語の導入手順](../README.ja.md) · [AI index](../llms.txt)
+ZenPredicator 0.2.0 targets .NET 10 and .NET 11. Import `ZenPredicator`. Use [the runnable SQLite sample](../samples/StandaloneEfAndDapper/Program.cs) to check a complete query. [日本語の導入手順](../README.ja.md) · [AI index](../llms.txt)
 
 ## Which NuGet package do I need?
 
@@ -11,13 +11,13 @@ ZenPredicator 0.1.0 targets .NET 10 and .NET 11. Import `ZenPredicator`. Use [th
 | Build SQL for an existing ADO.NET command | [ZenPredicator.Sql](packages/ZenPredicator.Sql.md) | `filter.ToSql(SqlDialect.Sqlite, map)` |
 | Send the same search to Dapper | [ZenPredicator.Dapper](packages/ZenPredicator.Dapper.md) | `connection.QueryAsync<int>(sql.Text, sql.ToDapperParameters())` with a full SELECT |
 | Query a DbSet or read relational mappings | [ZenPredicator.EntityFrameworkCore](packages/ZenPredicator.EntityFrameworkCore.md) | `db.Orders.Apply(filter)`, `db.Model.CreateEntityMap<Order>()` |
-| Group AND/OR conditions, use generated fields or extract a fixed SQL predicate | [ZenPredicator.CodeFixes](packages/ZenPredicator.CodeFixes.md) | `ZPRD0005`, `ZPRD0010` and optional [`ZPRD0012`](diagnostics.md#when-does-extract-compiled-predicate-appear) in a Roslyn editor |
+| Bind raw SQL values, group AND/OR conditions, use generated fields or extract a fixed SQL predicate | [ZenPredicator.CodeFixes](packages/ZenPredicator.CodeFixes.md) | `ZPRD0003`, `ZPRD0005`, `ZPRD0010` and optional [`ZPRD0012`](diagnostics.md#when-does-extract-compiled-predicate-appear) in a Roslyn editor |
 
 The SQL package references the core. Both database adapters reference SQL. The core includes the incremental source generator and analyzer. Install a matching EF provider or an ADO.NET driver separately. [Installation and expected output](getting-started.md)
 
 ## How do I find API details from an AI coding assistant?
 
-Each package includes a short `AGENTS.md` API reference and a `README.md` with installation steps. After restore, call the NuGet MCP tool `get_package_context` with the solution directory, package name and version. For example, use `ZenPredicator.Sql` and `0.1.0` for the [SQL API reference](api/ZenPredicator.Sql.md). The [versioned index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt) links directly to all six references, the examples and the source.
+Each package includes a short `AGENTS.md` API reference and a `README.md` with installation steps. After restore, call the NuGet MCP tool `get_package_context` with the solution directory, package name and version. For example, use `ZenPredicator.Sql` and `0.2.0` for the [SQL API reference](api/ZenPredicator.Sql.md). The [versioned index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt) links directly to all six references, the examples and the source.
 
 ## How do I keep tenant restrictions when the search is empty?
 

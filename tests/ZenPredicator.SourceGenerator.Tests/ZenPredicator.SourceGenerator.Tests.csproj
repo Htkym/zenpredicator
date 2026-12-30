@@ -18,6 +18,6 @@
   <Import Project="../../build/ZenPredicator.props" />
   <Import Project="../../build/ZenPredicator.targets" />
   <Target Name="_CopyTestPlan" AfterTargets="_ZenPredicatorWritePlan">
-    <Copy SourceFiles="$(BaseIntermediateOutputPath)ZenPredicatorPlan.md" DestinationFolder="$(OutDir)" />
+    <Copy SourceFiles="$(IntermediateOutputPath)ZenPredicatorPlan.md" DestinationFolder="$(OutDir)" />
   </Target>
 </Project>

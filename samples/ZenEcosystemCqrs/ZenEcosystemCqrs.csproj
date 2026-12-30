@@ -6,9 +6,11 @@
   <ItemGroup>
     <ProjectReference Include="../../src/ZenPredicator.Dapper/ZenPredicator.Dapper.csproj" />
     <ProjectReference Include="../../src/ZenPredicator.SourceGenerator/ZenPredicator.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <ProjectReference Include="../../src/ZenPredicator.EntityFrameworkCore/ZenPredicator.EntityFrameworkCore.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Zendiator" />
     <PackageReference Include="ZenValidation" />
+    <PackageReference Include="ZenMapper" />
   </ItemGroup>
 </Project>

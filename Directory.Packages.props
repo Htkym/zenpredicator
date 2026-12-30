@@ -37,8 +37,9 @@
     <PackageVersion Include="InterpolatedSql" Version="3.0.0" />
     <PackageVersion Include="Dapper.SimpleSqlBuilder" Version="5.0.3" />
     <PackageVersion Include="Dommel" Version="3.5.3" />
-    <PackageVersion Include="Zendiator" Version="2.0.0" />
-    <PackageVersion Include="ZenValidation" Version="0.1.0" />
+    <PackageVersion Include="Zendiator" Version="2.2.0" />
+    <PackageVersion Include="ZenValidation" Version="0.3.0" />
+    <PackageVersion Include="ZenMapper" Version="0.2.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(EfVersion)" />
     <PackageVersion Include="SQLite" Version="3.54.0" />
   </ItemGroup>

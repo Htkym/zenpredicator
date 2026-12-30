@@ -1,5 +1,7 @@
 using Dapper;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using ZenMapper;
 using Zendiator;
 using ZenPredicator;
 using ZenValidation;
@@ -7,7 +9,27 @@ using ZenValidation;
 namespace ZenEcosystemCqrs;
 
 [ZenEntity]
-public sealed record Order(int Id, int TenantId, int Total);
+public sealed record Order(int Id, int TenantId, int Total)
+{
+    public Order() : this(0, 0, 0) { }
+}
+
+public sealed class OrderDto
+{
+    public int Id { get; set; }
+    public int Total { get; set; }
+}
+
+public sealed class Orders : Profile
+{
+    public Orders() => CreateMap<Order, OrderDto>();
+}
+
+public sealed class OrdersDb(SqliteConnection connection) : DbContext
+{
+    public DbSet<Order> Orders => Set<Order>();
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) => optionsBuilder.UseSqlite(connection);
+}
 
 public sealed class TenantOrders(int tenantId) : ISpecification<Order>
 {
@@ -16,7 +38,7 @@ public sealed class TenantOrders(int tenantId) : ISpecification<Order>
 }
 
 public sealed record SearchOrders(int Minimum, int Maximum, int PageSize, string SortBy) : IRequest<SearchResult>;
-public sealed record SearchResult(IReadOnlyList<int> Ids, string? InvalidField = null);
+public sealed record SearchResult(IReadOnlyList<OrderDto> Orders, string? InvalidField = null);
 
 [ZenValidator]
 public sealed partial class SearchValidator : Validator<SearchOrders>
@@ -31,19 +53,11 @@ public sealed partial class SearchValidator : Validator<SearchOrders>
 }
 
 [Handler]
-public sealed class SearchHandler(SqliteConnection connection, ISpecification<Order> tenant)
+public sealed class SearchHandler(OrdersDb db, ISpecification<Order> tenant)
     : IRequestHandler<SearchOrders, SearchResult>
 {
-    private static readonly EntityMap<Order> Map = new EntityMapBuilder<Order>().Table("Orders").Build();
-
     public async ValueTask<SearchResult> HandleAsync(SearchOrders request, CancellationToken cancellationToken)
     {
-        var validation = SearchValidator.ValidateFirst(request);
-        if (!validation.IsValid)
-        {
-            return new SearchResult([], validation[0].PropertyPath);
-        }
-
         var range = Filter.For<Order>().Between(OrderFields.Total, request.Minimum, request.Maximum);
         var scoped = ScopedFilter<Order>.Create(tenant.ToFilter(), range);
         var query = new QuerySpec<Order>(scoped);
@@ -52,9 +66,12 @@ public sealed class SearchHandler(SqliteConnection connection, ISpecification<Or
             query = query.OrderByField(OrderFields.Total);
         }
 
-        var sql = query.OrderByField(OrderFields.Id).Page(take: request.PageSize)
-            .SelectFields(OrderFields.Id).ToSql(SqlDialect.Sqlite, Map);
+        var page = query.OrderByField(OrderFields.Id).Page(take: request.PageSize);
+        var ef = await db.Orders.AsNoTracking().Apply(page).ToArrayAsync(cancellationToken);
+        var sql = page.ToSql(SqlDialect.Sqlite, db.Model.CreateEntityMap<Order>());
         var command = new CommandDefinition(sql.Text, sql.ToDapperParameters(), cancellationToken: cancellationToken);
-        return new SearchResult((await connection.QueryAsync<int>(command)).AsList());
+        var rows = await db.Database.GetDbConnection().QueryAsync<Order>(command);
+        if (!ef.SequenceEqual(rows)) throw new InvalidOperationException("EF Core and Dapper returned different orders.");
+        return new SearchResult(ef.Select(OrdersMaps.MapToOrderDto).ToArray());
     }
 }

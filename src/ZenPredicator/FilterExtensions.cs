@@ -119,7 +119,7 @@ public static partial class FilterExtensions
         if (default(TValue) is null) count = NonNullCount(values);
         if (count == 0)
             return filter.Append(field.Leaf(negated ? PredicateKind.IsNotNull : PredicateKind.IsNull), default, or);
-        var snapshot = default(TValue) is null ? Snapshot(values, owned, count) : owned ?? values.ToArray();
+        var snapshot = default(TValue) is null ? Snapshot(values, owned, count) : owned ?? Copy(values);
         var node = field.Membership(negated ? PredicateKind.NotIn : PredicateKind.In, count, count != values.Length);
         return filter.AppendValue(node, ParameterSlotValue.Collection(snapshot), or);
     }
@@ -132,7 +132,7 @@ public static partial class FilterExtensions
     private const int LargeCopyThreshold = 512;
 
     private static TValue[] Copy<TValue>(ReadOnlySpan<TValue> values) =>
-        typeof(TValue) == typeof(int) && values.Length > LargeCopyThreshold ? CopyLarge(values) : values.ToArray();
+        !RuntimeHelpers.IsReferenceOrContainsReferences<TValue>() && values.Length > LargeCopyThreshold ? CopyLarge(values) : values.ToArray();
 
     private static TValue[] CopyLarge<TValue>(ReadOnlySpan<TValue> values)
     {

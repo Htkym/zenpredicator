@@ -1,48 +1,53 @@
 # ZenPredicator
 
-> ZenPredicator 0.1.0 is an MIT-licensed C# library for .NET 10 and .NET 11. Share an immutable filter between EF Core LINQ, Dapper and ADO.NET. Generate typed fields, fixed SQL predicates or full SELECT queries at build time.
+> ZenPredicator 0.2.0 is an MIT-licensed C# library for .NET 10 and .NET 11. Share an immutable filter between EF Core LINQ, Dapper and ADO.NET. Generate typed fields, fixed SQL predicates or full SELECT queries at build time.
 
-All runtime types use the ZenPredicator namespace. Install the integration package for the database API you use.
-Use ScopedFilter<T> for mandatory tenant conditions. A missing optional term must leave the tenant restriction in place.
-Filter<T>.ToSql returns a predicate. QuerySpec<T>.ToSql and CompiledQuery.GetSql return a SELECT.
-Use parameter binding for values. Keep identifiers and raw fragments under application control.
+## Five rules for generating C# queries
+
+1. `Filter<T>` and `QuerySpec<T>` are immutable. Keep each return value. Use `ScopedFilter<T>.Create(tenant, optional)` with an authenticated, nonempty tenant filter. Use `Optional<string?>.Specified(null)` for an explicit NULL search.
+2. `filter.ToSql(dialect)` returns a predicate. For a full SELECT, use `spec.ToSql(dialect, map)` with `db.Model.CreateEntityMap<T>()` or `new EntityMapBuilder<T>().Table("Orders").Build()`. Bind values separately. Keep table names and SQL fragments under application control.
+3. Call `SeekAfter` before `OrderByField`, `Page` or `SelectFields`. It adds its own ordering. Use a unique, non-null final key.
+4. With EF Core, call `db.Orders.ApplyProjection(spec)` when the spec uses `SelectFields`. Use the EF adapter's `Apply` for `Like` patterns and `Contains` for literal text.
+5. Share generated plans and an `EntityMap<T>` for the same model. Keep each `IDbCommand`, `PreparedBinding<TArgs>` and result of `PrepareSets()` exclusive to one command or operation. Bind fresh request values.
+
+Import `ZenPredicator` and install the adapter for each database API you use.
 
 ## Find an answer
 
-- [Install ZenPredicator, choose an API, and compare .NET 10 and .NET 11 performance](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/README.md)
-- [Which package, method and return type to use](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/recipes.md)
-- [Run the same SQLite query with EF Core, Dapper and a prepared command](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/getting-started.md)
-- [Complete, executable Program.cs for the SQLite example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/samples/StandaloneEfAndDapper/Program.cs)
-- [IN and NOT IN, FrozenValues.Create, PrepareWith, SqlPredicateResult.PrepareSets, SqlTemplate.Compile, PreparePair, PrepareText, ZenNpgsqlBinding, PrepareValue, TypedValue and command ownership](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/reusing-sql.md)
-- [ZenPredicate, ZenQuery, ZenPlan, IQueryPlan, ZenWhere and ZenOrderBy, optional conditions, typed inputs, IN, LIKE, paging and prepared binding](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/generated-queries.md)
-- [Optional values, NULL, scoped filters, providers, keyset pagination and projections](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/query-contract.md)
-- [Roslyn diagnostics ZPRD0001 through ZPRD0012, selector and column mapping checks, Extract compiled predicate and the build plan](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/diagnostics.md)
-- [日本語ガイドと導入方法、検索条件の共有、性能比較](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/README.ja.md)
+- [Install ZenPredicator, choose an API, and compare .NET 10 and .NET 11 performance](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/README.md)
+- [Which package, method and return type to use](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/recipes.md)
+- [Run the same SQLite query with EF Core, Dapper and a prepared command](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/getting-started.md)
+- [Complete, executable Program.cs for the SQLite example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/samples/StandaloneEfAndDapper/Program.cs)
+- [IN and NOT IN, FrozenValues.Create, PrepareWith, SqlPredicateResult.PrepareSets, SqlTemplate.Compile, PreparePair, PrepareText, ZenNpgsqlBinding, PrepareValue, TypedValue and command ownership](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/reusing-sql.md)
+- [ZenPredicate, ZenQuery, ZenPlan, IQueryPlan, ZenWhere and ZenOrderBy, optional conditions, typed inputs, IN, LIKE, paging and prepared binding](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/generated-queries.md)
+- [Optional values, NULL, scoped filters, providers, keyset pagination and projections](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/query-contract.md)
+- [Roslyn diagnostics ZPRD0001 through ZPRD0012, Bind SQL parameters, selector and column mapping checks, Extract compiled predicate and the build plan](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/diagnostics.md)
+- [日本語ガイドと導入方法、検索条件の共有、性能比較](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/README.ja.md)
 
 ## NuGet packages and examples
 
-- [ZenPredicator for Filter.For, ScopedFilter, ToExpression, ZenEntity and the bundled generator](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.md)
-- [ZenPredicator.Abstractions for Optional and ISpecification](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.Abstractions.md)
-- [ZenPredicator.Sql for parameterized WHERE, SELECT, ApplyTo, Prepare and Bind](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.Sql.md)
-- [ZenPredicator.Dapper for ToDapperParameters and IDynamicParameters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.Dapper.md)
-- [ZenPredicator.EntityFrameworkCore for IQueryable, Apply, ApplyProjection and CreateEntityMap](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.EntityFrameworkCore.md)
-- [ZenPredicator.CodeFixes for Roslyn editor actions](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.CodeFixes.md)
+- [ZenPredicator for Filter.For, ScopedFilter, ToExpression, ZenEntity and the bundled generator](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.md)
+- [ZenPredicator.Abstractions for Optional and ISpecification](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.Abstractions.md)
+- [ZenPredicator.Sql for parameterized WHERE, SELECT, ApplyTo, Prepare and Bind](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.Sql.md)
+- [ZenPredicator.Dapper for ToDapperParameters and IDynamicParameters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.Dapper.md)
+- [ZenPredicator.EntityFrameworkCore for IQueryable, Apply, ApplyProjection and CreateEntityMap](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.EntityFrameworkCore.md)
+- [ZenPredicator.CodeFixes for Roslyn editor actions](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.CodeFixes.md)
 
 ## Package API references
 
-- [ZenPredicator · Filter.For, scoped tenant filters, ToExpression and ForCount](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/api/ZenPredicator.md)
-- [ZenPredicator.Abstractions · Optional.Unspecified, Specified(null), TryGetValue and ISpecification](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/api/ZenPredicator.Abstractions.md)
-- [ZenPredicator.Sql · SqlPredicateResult, CompiledPredicate, CompiledQuery and PreparedBinding](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/api/ZenPredicator.Sql.md)
-- [ZenPredicator.Dapper · ZenDapperParameters, QueryAsync and generated query parameters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/api/ZenPredicator.Dapper.md)
-- [ZenPredicator.EntityFrameworkCore · Apply, ApplyProjection, CreateEntityMap and SQLite ordering](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/api/ZenPredicator.EntityFrameworkCore.md)
-- [ZenPredicator.CodeFixes · ZPRD0005, ZPRD0010, ZPRD0012 and how to resolve ZPRD0011](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/api/ZenPredicator.CodeFixes.md)
+- [ZenPredicator · Filter.For, scoped tenant filters, ToExpression and ForCount](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/api/ZenPredicator.md)
+- [ZenPredicator.Abstractions · Optional.Unspecified, Specified(null), TryGetValue and ISpecification](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/api/ZenPredicator.Abstractions.md)
+- [ZenPredicator.Sql · SqlPredicateResult, CompiledPredicate, CompiledQuery and PreparedBinding](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/api/ZenPredicator.Sql.md)
+- [ZenPredicator.Dapper · ZenDapperParameters, QueryAsync and generated query parameters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/api/ZenPredicator.Dapper.md)
+- [ZenPredicator.EntityFrameworkCore · Apply, ApplyProjection, CreateEntityMap and SQLite ordering](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/api/ZenPredicator.EntityFrameworkCore.md)
+- [ZenPredicator.CodeFixes · ZPRD0003, ZPRD0005, ZPRD0010, ZPRD0012 and how to resolve ZPRD0011](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/api/ZenPredicator.CodeFixes.md)
 
 ## Providers and performance
 
-- [Database drivers, provider versions, EF integration and Native AOT compatibility](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/compatibility.md)
-- [Choose between dynamic filters, generated plans and command reuse. Compare preparation and allocation costs](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/benchmarks.md)
+- [Database drivers, provider versions, EF integration and Native AOT compatibility](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/compatibility.md)
+- [Choose between dynamic filters, generated plans and command reuse. Compare preparation and allocation costs](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/benchmarks.md)
 
 ## Optional CQRS integration
 
-- [Configure Zendiator and ZenValidation with SQLite and Dapper](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/samples/ZenEcosystemCqrs/Program.cs)
-- [Validate and execute a paged search using typed filters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/samples/ZenEcosystemCqrs/SearchOrders.cs)
+- [Configure Zendiator and ZenValidation with SQLite and Dapper](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/samples/ZenEcosystemCqrs/Program.cs)
+- [Validate and execute a paged search using typed filters](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/samples/ZenEcosystemCqrs/SearchOrders.cs)

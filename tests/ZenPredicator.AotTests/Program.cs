@@ -45,6 +45,15 @@ if (args is ["--query-only"])
 }
 long allocated = 0;
 #if !Ado && !Dapper
+var first = plan.ToExpression((7, 1));
+var second = plan.ToExpression((8, 1));
+var row = new Order(7, 1, "open", 3);
+if (!first.Compile(preferInterpretation: true)(row) || second.Compile(preferInterpretation: true)(row))
+    throw new InvalidOperationException("Generated expressions must retain independent tenant values.");
+var spec = Queries.Page().ToQuerySpec((7, [1], 1, 1));
+if (spec.Skip != 1 || spec.Take != 1 || spec.SelectedFields is not [{ PropertyPath: nameof(Order.Id) }] ||
+    !spec.Filter.ToExpression().Compile(preferInterpretation: true)(row))
+    throw new InvalidOperationException("Generated page specification failed.");
 command.Parameters.Clear();
 var pair = plan.Prepare(command, SqlDialectKind.Sqlite);
 pair.Bind((7, 0));

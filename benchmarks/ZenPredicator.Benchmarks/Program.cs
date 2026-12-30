@@ -44,10 +44,13 @@ internal static class Program
                 or "P08-ref" or "P08-ref-rebind" or "P08-prepared" or "P08-prepared-both" or "P08-prepared-text" or "P08-pg-typed" or "P12-static"
                 || w.Id.StartsWith("P09-", StringComparison.Ordinal) && w.Id.EndsWith("-prepared", StringComparison.Ordinal))).ToArray();
             Data.Ensure(hot.Length == 15);
+            var control = suite.All().Single(w => w.Id == "P05" && w.Method == "ZenPredicator-static");
+            control.Measure(4096);
+            Data.Ensure(control.Measure(4096).TotalBytes > 0);
             foreach (var item in hot)
             {
                 item.Validate();
-                item.Measure(1024);
+                item.Measure(4096);
                 var sample = item.Measure(4096);
                 Console.WriteLine($"{item.Key}\t{sample.Bytes:F4} B/op");
                 Data.Ensure(sample.TotalBytes == 0);

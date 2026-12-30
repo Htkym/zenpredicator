@@ -1,6 +1,6 @@
-# ZenPredicator 0.1.0
+# ZenPredicator 0.2.0
 
-C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/packages/ZenPredicator.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt)
+C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator and see the example](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/packages/ZenPredicator.md) · [Documentation index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt)
 
 ## Build immutable filters for LINQ and database adapters
 
@@ -14,4 +14,4 @@ C# reference for .NET 10 and .NET 11 projects. [Install ZenPredicator and see th
 
 The generator and diagnostics ship here. Add `ZenPredicator.Sql` for compiled plans, `ZenPredicator.Dapper` for parameter binding, or `ZenPredicator.EntityFrameworkCore` for `IQueryable` adapters.
 
-[API lookup](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/recipes.md) · [ZPRD diagnostics](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/docs/diagnostics.md)
+[API lookup](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/recipes.md) · [ZPRD diagnostics](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/docs/diagnostics.md)

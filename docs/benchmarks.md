@@ -20,7 +20,7 @@ BenchmarkDotNet 0.16.0-preview.2 measures steady operations separately with thre
 Database execution depends on the provider, query plan, data and transport.
 
 Bytes per operation measure allocations on the calling thread, rounded to the nearest byte.
-A displayed 0 B can hide a fractional average. A separate check measures total bytes over 4,096 calls after 1,024 warmup calls.
+A displayed 0 B can hide a fractional average. A separate check measures total bytes over 4,096 calls after 4,096 warmup calls. A generated expression serves as a positive allocation control.
 It covers P06, P07-fixed, P07-compiled, P08-ref, P08-ref-rebind, P08-prepared, P08-prepared-both,
 P08-prepared-text, P08-pg-typed, P12-static, three prepared PostgreSQL payload reads (5, 100 and 3,000 items)
 and two prepared JSON reads (SQL Server and SQLite with 3,000 items).
@@ -49,7 +49,8 @@ The handwritten controls use fixed SQL where indicated. A builder that emits a f
 | P03 | Evaluate ten search fields | Only tenant and status have values. |
 | P04 | Invoke a reusable two-condition specification with changing values | Includes materializing the predicate or specification. |
 | P05 | Produce an expression tree | ZenPredicator uses prepared filters with or without a cached plan. Gridify uses a parsed tree and a prepared mapper. P05-parse isolates parsing. |
-| P05-input | Construct the two-field input and return an expression | Includes fresh filter construction. P05 alone reuses input-owned operands and returns a fresh lambda. |
+| P05-spec | Bind fresh arguments to a generated SELECT and call `ToQuerySpec` | Includes the filter and selected fields. SQL generation and EF execution are outside the timer. |
+| P05-input | Construct the two-field input and return an expression | Includes fresh filter construction. Standard P05 reuses a bound filter. The `ZenPredicator-static` row binds new arguments and returns a fresh expression. |
 | P06 | Render a SQL predicate or statement | ZenPredicator, Vali-Flow, Dommel and SqlKata receive prepared input. SqlKata emits a full SELECT. Hand uses a fixed clause. |
 | P07 | Produce SELECT text and parameter information | ZenPredicator inserts a prepared predicate at a checked placeholder. Hand has constant SQL. |
 | P07-compile, P07-first | Compile the marker or compile and render once | The predicate is ready before timing. First use includes initial template storage and rendering. |
@@ -82,7 +83,7 @@ SQLite uses its native execution limit for the expanded competitor. Only ZenPred
 
 ## Package versions
 
-The tables identify the package versions used with ZenPredicator 0.1.0. The LINQKit comparison uses `LinqKit.Core`.
+The tables identify the package versions used with ZenPredicator 0.2.0. The LINQKit comparison uses `LinqKit.Core`.
 FlexQuery.NET uses its Dapper package. Linq.PredicateBuilder 1.1.0 ships its DLL with JIT optimization disabled.
 Treat that result as specific to this distribution. Dapper.AOT provides execution interceptors and has no predicate builder.
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly><name>ZenPredicator.EntityFrameworkCore</name></assembly>
+  <members>
+    <member name="T:ZenPredicator.ModelExtensions"><summary>Builds SQL mappings from EF Core metadata.</summary></member>
+    <member name="M:ZenPredicator.ModelExtensions.CreateEntityMap``1(Microsoft.EntityFrameworkCore.Metadata.IModel,System.Action{ZenPredicator.EntityMapBuilder{``0}})"><summary>Reads table, column and provider conversion metadata from the EF Core model.</summary></member>
+    <member name="T:ZenPredicator.QueryableExtensions"><summary>Applies filters and query specifications to EF Core queries without executing them.</summary></member>
+    <member name="M:ZenPredicator.QueryableExtensions.ToEfExpression``1(ZenPredicator.Filter{``0},System.Nullable{ZenPredicator.SqlDialectKind})"><summary>Builds an EF Core predicate, including translation of supported LIKE patterns.</summary></member>
+    <member name="M:ZenPredicator.QueryableExtensions.Apply``1(System.Linq.IQueryable{``0},ZenPredicator.Filter{``0},System.Nullable{ZenPredicator.SqlDialectKind})"><summary>Applies conditions to the query. Use ApplyProjection when the specification selects fields.</summary></member>
+    <member name="M:ZenPredicator.QueryableExtensions.Apply``1(System.Linq.IQueryable{``0},ZenPredicator.ScopedFilter{``0},System.Nullable{ZenPredicator.SqlDialectKind})"><summary>Applies conditions to the query. Use ApplyProjection when the specification selects fields.</summary></member>
+    <member name="M:ZenPredicator.QueryableExtensions.Apply``1(System.Linq.IQueryable{``0},ZenPredicator.QuerySpec{``0},System.Nullable{ZenPredicator.SqlDialectKind})"><summary>Applies conditions to the query. Use ApplyProjection when the specification selects fields.</summary></member>
+    <member name="M:ZenPredicator.QueryableExtensions.ApplyProjection``1(System.Linq.IQueryable{``0},ZenPredicator.QuerySpec{``0},System.Nullable{ZenPredicator.SqlDialectKind})"><summary>Projects selected fields into arrays in selection order.</summary></member>
+  </members>
+</doc>

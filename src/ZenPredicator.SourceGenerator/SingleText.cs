@@ -13,7 +13,9 @@ internal static partial class Emitter
     {
         var plan = "__" + method.Name;
         const string args = "(global::System.Data.IDbCommand command, " + Z + "SqlDialectKind dialect)";
+        Document(text, 8, "Prepares the text parameter for one command.");
         text.AppendLine($"        public static TextBinding PrepareText{args} => new(command, dialect);");
+        Document(text, 8, "Binds text values to one prepared command.");
         text.AppendLine("        public readonly struct TextBinding");
         text.AppendLine("        {");
         text.AppendLine($"            private readonly {Z}GeneratedTextSlot _slot;");
@@ -31,6 +33,7 @@ internal static partial class Emitter
         if (method.Query is not null)
             text.AppendLine("                command.CommandText = sql;");
         text.AppendLine("            }");
+        Document(text, 12, "Updates the prepared text parameter.");
         text.AppendLine($"            public void Bind({method.Args} args)");
         text.AppendLine("            {");
         text.AppendLine("                if (_fallback is not null)");

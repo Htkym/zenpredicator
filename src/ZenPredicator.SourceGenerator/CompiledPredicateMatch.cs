@@ -64,20 +64,20 @@ internal static class CompiledPredicateMatch
             return null;
 
         var plan = symbol.Name + "Plan";
-        bool Free(string name) => name != owner.Name && owner.GetMembers(name).IsEmpty;
+        bool Free(string name) => name != owner.Name && owner.GetMembers(name).IsEmpty &&
+            !owner.GetMembers("Define" + name).Any(m => m.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "ZenPredicator.ZenPlanAttribute"));
         if (!Free(plan) || !Free("__" + plan) || !Free(plan + "Parameters") || !Free("__" + plan + "Expressions"))
             return null;
 
         var op = sql.Arguments[0].Value;
-        var fields = new string[3];
-        var values = new SyntaxNode[3];
+        var terms = new List<(string Field, string Operation, string Type, string Value)>();
         INamedTypeSymbol? generated = null;
-        for (int i = 2; i >= 0; i--)
+        while (op is IInvocationOperation call && From(call.TargetMethod.ContainingType, "FilterExtensions", "ZenPredicator"))
         {
-            var operation = i == 0 ? "Equal" : i == 1 ? "NotEqual" : "Contains";
-            if (op is not IInvocationOperation call || call.TargetMethod.Name != operation ||
-                !From(call.TargetMethod.ContainingType, "FilterExtensions", "ZenPredicator") ||
-                call.Arguments.Length != (i == 2 ? 4 : 3) || i == 2 && !call.Arguments[3].IsImplicit ||
+            var operation = call.TargetMethod.Name;
+            var pattern = operation is "Contains" or "StartsWith" or "EndsWith";
+            if (!pattern && operation is not ("Equal" or "NotEqual") ||
+                call.Arguments.Length != (pattern ? 4 : 3) || pattern && !call.Arguments[3].IsImplicit ||
                 call.Arguments[1].Parameter?.Name != "field" || call.Arguments[2].Parameter?.Name != "value" ||
                 Unwrap(call.Arguments[1].Value) is not IFieldReferenceOperation
                 { Field: { IsStatic: true, IsReadOnly: true, Type: INamedTypeSymbol { TypeArguments.Length: 2 } type } field } ||
@@ -86,16 +86,15 @@ internal static class CompiledPredicateMatch
                 !HasProperty(type.TypeArguments[0] as INamedTypeSymbol, field.Name, type.TypeArguments[1]))
                 return null;
             generated = field.ContainingType;
-            fields[i] = field.Name;
             var value = call.Arguments[2].Value;
-            if (i == 1 && dialect.Name is "Sqlite" or "PostgreSql" &&
-                type.TypeArguments[1] is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable &&
-                nullable.TypeArguments[0].SpecialType == SpecialType.System_Int32 &&
-                value is IConversionOperation { Conversion.IsNullable: true, OperatorMethod: null } conversion)
+            var expected = type.TypeArguments[1];
+            if (expected is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable &&
+                value is IConversionOperation { IsImplicit: true, Conversion.IsNullable: true, OperatorMethod: null } conversion)
+            {
+                expected = nullable.TypeArguments[0];
                 value = conversion.Operand;
-            else if (type.TypeArguments[1].SpecialType != (i == 2 ? SpecialType.System_String : SpecialType.System_Int32))
-                return null;
-            if (value.Type?.SpecialType != (i == 2 ? SpecialType.System_String : SpecialType.System_Int32) ||
+            }
+            if (expected is IArrayTypeSymbol || !Same(expected, value.Type) ||
                 value is not (IParameterReferenceOperation { Parameter.RefKind: RefKind.None } or
                     IPropertyReferenceOperation
                 {
@@ -103,7 +102,12 @@ internal static class CompiledPredicateMatch
                     Property: { IsIndexer: false, RefKind: RefKind.None }
                 }))
                 return null;
-            values[i] = value.Syntax;
+            var expression = value.Syntax.ToString();
+            if (pattern) expression += " ?? throw new global::System.ArgumentNullException(\"value\")";
+            var argumentType = value.Type!.SpecialType == SpecialType.System_String
+                ? pattern || value.Type.NullableAnnotation == NullableAnnotation.None ? "string" : "string?"
+                : value.Type.ToDisplayString(TypeFormat);
+            terms.Add((field.Name, operation, argumentType, expression));
             op = call.Arguments[0].Value;
         }
 
@@ -111,41 +115,52 @@ internal static class CompiledPredicateMatch
             !From(factory.ContainingType, "Filter", "ZenPredicator") ||
             factory.TypeArguments[0] is not INamedTypeSymbol { ContainingType: null, IsGenericType: false, IsFileLocal: false } entity ||
             !entity.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "ZenPredicator.ZenEntityAttribute") ||
-            !GeneratedFields(generated!, entity, symbol.ContainingAssembly) ||
-            fields.Distinct(StringComparer.Ordinal).Count() != 3)
+            generated is null || !GeneratedFields(generated, entity, symbol.ContainingAssembly) ||
+            terms.Select(t => t.Field).Distinct(StringComparer.Ordinal).Count() != terms.Count ||
+            terms.Count == 1 && (!Free(plan + "Args") || terms[0].Field == plan + "Args"))
             return null;
         if (sql.Arguments.Length == 4 &&
             (sql.Arguments[2].Value is not IInvocationOperation { TargetMethod.Name: "CreateMap", Arguments.Length: 0 } map ||
                 !Same(map.TargetMethod.ContainingType, generated)))
             return null;
 
+        terms.Reverse();
         return new(member.Name.GetLocation(), owner, entity, plan, dialect.Name, variable.Identifier.Text,
-            apply.ArgumentList.Arguments[0].Expression, fields, values);
+            apply.ArgumentList.Arguments[0].Expression, terms);
     }
 
+    private static readonly SymbolDisplayFormat TypeFormat = SymbolDisplayFormat.FullyQualifiedFormat
+        .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+
     internal sealed class Rewrite(Location location, INamedTypeSymbol owner, INamedTypeSymbol entity, string plan,
-        string dialect, string name, ExpressionSyntax command, string[] fields, SyntaxNode[] values)
+        string dialect, string name, ExpressionSyntax command,
+        List<(string Field, string Operation, string Type, string Value)> terms)
     {
         public Location Location { get; } = location;
 
-        public (string Declaration, string Body) Render()
+        public (string? Arguments, string Declaration, string Body) Render()
         {
             var row = entity.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            var single = terms.Count == 1;
+            var fields = "(" + string.Join(", ", terms.Select(t => t.Type + " " + t.Field)) + ")";
+            var arguments = single ? $"private readonly record struct {plan}Args{fields};" : null;
+            var type = single ? plan + "Args" : fields;
+            var values = (single ? "new" : "") + "(" + string.Join(", ", terms.Select(t => t.Value)) + ")";
+            var operations = string.Concat(terms.Where(t => t.Operation != "Equal").Select(t =>
+                $"[global::ZenPredicator.ZenWhere(nameof({row}.{t.Field}), global::ZenPredicator.ZenOperator.{t.Operation})]\n"));
             var declaration = $"""
                 [global::ZenPredicator.ZenPredicate(typeof({row}), Dialects = global::ZenPredicator.SqlDialectFlags.{dialect})]
-                [global::ZenPredicator.ZenWhere(nameof({row}.{fields[1]}), global::ZenPredicator.ZenOperator.NotEqual)]
-                [global::ZenPredicator.ZenWhere(nameof({row}.{fields[2]}), global::ZenPredicator.ZenOperator.Contains)]
-                private static partial global::ZenPredicator.CompiledPredicate<{row}, (int {fields[0]}, int {fields[1]}, string {fields[2]})> {plan}();
+                {operations}private static partial global::ZenPredicator.CompiledPredicate<{row}, {type}> {plan}();
                 """;
             var kind = "global::ZenPredicator.SqlDialectKind." + dialect;
             var replacement = $$"""
                 {
                     var {{name}} = {{owner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}}.{{plan}}();
-                    {{name}}.ApplyTo({{command}}, {{kind}}, ({{values[0]}}, {{values[1]}}, {{values[2]}} ?? throw new global::System.ArgumentNullException("value")));
+                    {{name}}.ApplyTo({{command}}, {{kind}}, {{values}});
                     return {{name}}.GetSql({{kind}});
                 }
                 """;
-            return (declaration, replacement);
+            return (arguments, declaration, replacement);
         }
     }
 

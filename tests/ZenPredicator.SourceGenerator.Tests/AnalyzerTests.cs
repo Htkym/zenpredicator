@@ -198,7 +198,40 @@ public class AnalyzerTests
         Assert.Empty(await Compiler.Analyze(compilation));
     }
 
-    private static async Task<string> ApplyFix(string source, string id)
+    [Fact]
+    public async Task InterpolatedSqlBecomesBoundParameters()
+    {
+        const string source = """
+            using ZenPredicator;
+            public record Row(int Id);
+            public static class Queries
+            {
+                public static SqlPredicateResult Run(int id, string text) =>
+                    Filter.For<Row>().RawSql($"id = {id} AND note = {text}").ToSql(SqlDialect.Sqlite);
+            }
+            """;
+        var edited = await ApplyFix(source, "ZPRD0003");
+        var run = Compiler.CompileQuery<Func<int, string, SqlPredicateResult>>(edited);
+        var sql = run(7, "O'Brien");
+        Assert.Equal("(id = @zp0 AND note = @zp1)", sql.Text);
+        Assert.Equal(7, sql.Parameters[0].Value);
+        Assert.Equal("O'Brien", sql.Parameters[1].Value);
+    }
+
+    [Theory]
+    [InlineData("id = {id:D4}")]
+    [InlineData("id = {id,4}")]
+    [InlineData("id = '{id}'")]
+    [InlineData("note = \\\"unit = {id} kg\\\"")]
+    [InlineData("note = $$unit = {id} kg$$")]
+    [InlineData("id = {id} AND note = {{0}}")]
+    public async Task LeavesAmbiguousSqlForManualReview(string fragment)
+    {
+        var source = Entity + "class Q { object Run(int id) => Filter.For<Order>().RawSql($\"" + fragment + "\"); }";
+        await ApplyFix(source, "ZPRD0003", expectFix: false);
+    }
+
+    private static async Task<string> ApplyFix(string source, string id, bool expectFix = true)
     {
         var cancellation = TestContext.Current.CancellationToken;
         using var workspace = new AdhocWorkspace();
@@ -217,6 +250,11 @@ public class AnalyzerTests
         var actions = new List<CodeAction>();
         await new PredicateCodeFixProvider().RegisterCodeFixesAsync(
             new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), cancellation));
+        if (!expectFix)
+        {
+            Assert.Empty(actions);
+            return source;
+        }
         var operations = await Assert.Single(actions).GetOperationsAsync(cancellation);
         var edited = Assert.Single(operations.OfType<ApplyChangesOperation>()).ChangedSolution.GetDocument(document.Id)!;
         var result = (await edited.Project.GetCompilationAsync(cancellation))!;

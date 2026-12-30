@@ -6,6 +6,8 @@ namespace ZenPredicator.SourceGenerator;
 internal static partial class Emitter
 {
     private const string Z = "global::ZenPredicator.";
+    private static readonly string GeneratedCode =
+        $"[global::System.CodeDom.Compiler.GeneratedCode(\"ZenPredicator.SourceGenerator\", \"{typeof(Emitter).Assembly.GetName().Version}\")]";
 
     public static Output Emit(Input input) => input switch
     {
@@ -34,6 +36,7 @@ internal static partial class Emitter
             : Identifier(name);
 
         var text = Header(entity.Namespace);
+        Document(text, 0, "Provides typed fields for filtering, sorting and projection.");
         text.AppendLine($"{entity.Access} static class {entity.Class}");
         text.AppendLine("{");
         var plan = new StringBuilder($"|## {entity.Class}\n");
@@ -42,6 +45,7 @@ internal static partial class Emitter
             var field = fields[i];
             var type = $"{Z}FieldRef<{entity.Type}, {field.Type}>";
             var name = Field(field.Name);
+            Document(text, 4, $"Selects the {field.Name} member.");
             text.AppendLine($"    public static readonly {type} {name} =");
             text.AppendLine($"        {type}.Create(static x => x.{Identifier(field.Name)}, isNullable: {(field.Nullable ? "true" : "false")}, generatedFieldId: {i}, columnName: {Literal(field.Column)});");
             plan.AppendLine($"|- {entity.Type}.{field.Name} → {Literal(field.Column)} ({field.Type}, field id {i})");
@@ -52,6 +56,7 @@ internal static partial class Emitter
             var holder = Available("__Mapping");
             var instance = Available("Instance");
             text.AppendLine();
+            Document(text, 4, "Returns the shared SQL column map.");
             text.AppendLine($"    public static {Z}EntityMap<{entity.Type}> CreateMap() =>");
             text.AppendLine($"        {holder}.{instance};");
             text.AppendLine();
@@ -65,7 +70,7 @@ internal static partial class Emitter
             text.AppendLine("    }");
         }
         text.AppendLine("}");
-        return new(Qualified(entity.Namespace, entity.Class), text.ToString(), plan.ToString());
+        return new(Qualified(entity.Namespace, entity.Class), Finish(text), plan.ToString());
     }
 
     private static Output Predicate(PredicateModel method)
@@ -79,6 +84,7 @@ internal static partial class Emitter
         text.AppendLine($"static partial class {Identifier(method.Class)}");
         text.AppendLine("{");
         var partial = method.Definition ? "" : "partial ";
+        Document(text, 4, $"Returns the reusable {name} plan.");
         text.AppendLine($"    {method.Access} static {partial}{type} {Identifier(name)}() => __{name};");
         text.AppendLine();
         text.Append($"    private static readonly {type} __{name} = new(");
@@ -99,7 +105,7 @@ internal static partial class Emitter
         Template(4, "SQLite");
         text.AppendLine(method.Query == null
             ? $"        static args => __{name}Expressions.Bind(args),"
-            : $"        static args => __{name}Spec(args).Filter.ToExpression(),");
+            : $"        static args => __{name}Spec.Bind(args).Filter.ToExpression(),");
         text.AppendLine($"        static (command, dialect, args) => new {name}Parameters(args, dialect).Apply(command),");
         Template(8, "MySQL");
         Template(16, "MariaDB");
@@ -111,15 +117,15 @@ internal static partial class Emitter
             text.Append($"        rebind: {Z}GeneratedParameter.Int32Pair)");
         else
             text.Append($"        rebind: static (p, args) => new {name}Parameters(args, p.Dialect).Rebind(p))");
-        text.AppendLine(method.Query == null ? ";" : $", __{name}Spec);");
+        text.AppendLine(method.Query == null ? ";" : $", __{name}Spec.Bind);");
         text.AppendLine();
         if (method.Query is { } query)
             Specification(text, method, query);
         else
-            Expressions(text, method, predicate);
+            Expressions(text, method);
         Parameters(text, method, plan);
         text.AppendLine("}");
-        return new(Qualified(method.Namespace, method.Class) + "." + name, text.ToString(), plan.ToString());
+        return new(Qualified(method.Namespace, method.Class) + "." + name, Finish(text), plan.ToString());
     }
 
     private static string Member(PredicateModel method, string receiver, string name)
@@ -137,47 +143,97 @@ internal static partial class Emitter
             : arg;
     }
 
-    private static void Expressions(StringBuilder text, PredicateModel method, string type)
+    private static void Expressions(StringBuilder text, PredicateModel method)
     {
+        const string e = "global::System.Linq.Expressions.Expression";
+        const string m = "global::System.Linq.Expressions.MemberExpression";
+        const string fieldInfo = "global::System.Reflection.FieldInfo";
         var slots = method.Slots.Items;
-        var values = string.Join(", ", slots.Select(s => s.Operation is "In" or "NotIn"
-            ? $"({s.Type.TrimEnd('?')}){Argument(method, s, "args")}.Clone()" : Argument(method, s, "args")));
-        var snapshot = slots.Length == 1 ? values : "(" + values + ")";
-        var expression = string.Join(" && ", slots.Select((slot, i) =>
-        {
-            var member = "x." + Identifier(slot.Field.Name);
-            var value = slots.Length == 1 ? "frame" : $"frame.Item{i + 1}";
-            return slot.Operation switch
-            {
-                "NotEqual" => $"{member} != {value}",
-                "Between" => $"({member} >= {value}.Item1 && {member} <= {value}.Item2)",
-                "In" or "NotIn" => (slot.Operation == "NotIn" ? "!" : "") +
-                    $"global::System.Linq.Enumerable.Contains<{slot.Field.Type}>({value}, {member})",
-                "Contains" or "StartsWith" or "EndsWith" => $"({member} != null && {member}.{slot.Operation}({value}))",
-                _ => $"{member} == {value}"
-            };
-        }));
         text.AppendLine($"    private static class __{method.Name}Expressions");
         text.AppendLine("    {");
-        text.AppendLine($"        internal static readonly global::System.Func<{method.Args}, global::System.Linq.Expressions.Expression<global::System.Func<{method.Type}, bool>>> Bind =");
-        text.AppendLine($"            {type}.CreateExpressionFactory(");
-        text.AppendLine($"                static args => {snapshot},");
-        text.AppendLine($"                static (x, frame) => {expression});");
+        text.AppendLine($"        private sealed class __Frame({method.Args} args)");
+        text.AppendLine("        {");
+        for (var i = 0; i < slots.Length; i++)
+        {
+            var slot = slots[i];
+            var arg = Argument(method, slot, "args");
+            if (slot.Operation is "In" or "NotIn")
+                arg = $"({slot.Type.TrimEnd('?')}){arg}.Clone()";
+            text.AppendLine($"            public readonly {slot.Type} V{i} = {arg};");
+        }
+        text.AppendLine("        }");
+        text.AppendLine($"        private static {m} Member<T, TValue>({e}<global::System.Func<T, TValue>> selector) => ({m})selector.Body;");
+        text.AppendLine($"        private static readonly global::System.Linq.Expressions.ParameterExpression X = {e}.Parameter(typeof({method.Type}), \"x\");");
+        text.AppendLine($"        private static readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::System.Linq.Expressions.ParameterExpression> Parameters = {e}.RuntimeVariables(X).Variables;");
+        var body = new StringBuilder();
+        for (var i = 0; i < slots.Length; i++)
+        {
+            var slot = slots[i];
+            var field = slot.Field.Type;
+            var x = $"X{i}";
+            var v = $"{e}.Field(frame, V{i})";
+            text.AppendLine($"        private static readonly {m} {x} = Member(static ({method.Type} x) => x.{Identifier(slot.Field.Name)}).Update(X);");
+            text.AppendLine($"        private static readonly {fieldInfo} V{i} = ({fieldInfo})Member(static (__Frame f) => f.V{i}).Member;");
+            string condition;
+            switch (slot.Operation)
+            {
+                case "Between":
+                    string Bound(int n)
+                    {
+                        text.AppendLine($"        private static readonly {m} B{i}_{n} = Member(static (__Frame f) => f.V{i}.Item{n});");
+                        var bound = $"B{i}_{n}.Update({v})";
+                        return slot.Field.Nullable ? $"{e}.Convert({bound}, typeof({field}))" : bound;
+                    }
+                    condition = $"{e}.AndAlso({e}.GreaterThanOrEqual({x}, {Bound(1)}), {e}.LessThanOrEqual({x}, {Bound(2)}))";
+                    break;
+                case "In" or "NotIn":
+                    text.AppendLine($"        private static readonly global::System.Reflection.MethodInfo M{i} = ((global::System.Func<global::System.Collections.Generic.IEnumerable<{field}>, {field}, bool>)global::System.Linq.Enumerable.Contains<{field}>).Method;");
+                    condition = $"{e}.Call(M{i}, {v}, {x})";
+                    if (slot.Operation == "NotIn") condition = $"{e}.Not({condition})";
+                    break;
+                case "Contains" or "StartsWith" or "EndsWith":
+                    text.AppendLine($"        private static readonly global::System.Reflection.MethodInfo M{i} = ((global::System.Func<string, bool>)string.Empty.{slot.Operation}).Method;");
+                    text.AppendLine($"        private static readonly {e} Present{i} = {e}.NotEqual({x}, {e}.Constant(null, typeof(string)));");
+                    condition = $"{e}.AndAlso(Present{i}, {e}.Call({x}, M{i}, {v}))";
+                    break;
+                default:
+                    if (slot.Field.Nullable && !slot.Nullable && field != "string?" && field != "string")
+                        v = $"{e}.Convert({v}, typeof({field}))";
+                    condition = $"{e}.{slot.Operation}({x}, {v})";
+                    break;
+            }
+            body.AppendLine(i == 0 ? $"            {e} body = {condition};"
+                : $"            body = {e}.AndAlso(body, {condition});");
+        }
+        text.AppendLine($"        internal static {e}<global::System.Func<{method.Type}, bool>> Bind({method.Args} args)");
+        text.AppendLine("        {");
+        text.AppendLine($"            var frame = {e}.Constant(new __Frame(args));");
+        text.Append(body);
+        text.AppendLine($"            return {e}.Lambda<global::System.Func<{method.Type}, bool>>(body, Parameters);");
+        text.AppendLine("        }");
         text.AppendLine("    }");
     }
 
     private static void Specification(StringBuilder text, PredicateModel method, QueryModel query)
     {
-        text.AppendLine($"    private static {Z}QuerySpec<{method.Type}> __{method.Name}Spec({method.Args} args)");
+        text.AppendLine($"    private static class __{method.Name}Spec");
         text.AppendLine("    {");
-        text.AppendLine($"        var filter = {Z}Filter.For<{method.Type}>();");
+        var fields = method.Slots.Items.Select(s => s.Field).Concat(query.Order.Items.Select(o => o.Field))
+            .Concat(query.Select.Items).Distinct().Select((field, i) => (field, i))
+            .ToDictionary(item => item.field, item => $"F{item.i}");
+        string Field(PropertyModel field) => fields[field];
+        foreach (var field in fields.Keys)
+            text.AppendLine($"        private static readonly {Z}FieldRef<{method.Type}, {field.Type}> {Field(field)} = {Z}EntityExpressionParser.Parse<{method.Type}, {field.Type}>(static x => x.{Identifier(field.Name)});");
+        text.AppendLine($"        internal static {Z}QuerySpec<{method.Type}> Bind({method.Args} args)");
+        text.AppendLine("        {");
+        text.AppendLine($"            var filter = {Z}Filter.For<{method.Type}>();");
         foreach (var slot in method.Slots.Items)
         {
-            var member = Identifier(slot.Field.Name);
+            var member = Field(slot.Field);
             var value = Argument(method, slot, "args");
             if (slot.Operation == "Between")
             {
-                text.AppendLine($"        var range{slot.Slot} = {value};");
+                text.AppendLine($"            var range{slot.Slot} = {value};");
                 value = $"range{slot.Slot}";
             }
             var cast = $"({slot.Field.Type})";
@@ -188,19 +244,18 @@ internal static partial class Emitter
                 "In" or "NotIn" => $"(global::System.Collections.Generic.IEnumerable<{slot.Field.Type}>){value}",
                 _ => value
             };
-            text.AppendLine($"        filter = filter.{slot.Operation}(static x => x.{member}, {values});");
+            text.AppendLine($"            filter = filter.{slot.Operation}({member}, {values});");
         }
-        text.AppendLine($"        return new {Z}QuerySpec<{method.Type}>(filter)");
+        text.AppendLine($"            return new {Z}QuerySpec<{method.Type}>(filter)");
         foreach (var order in query.Order.Items)
-            text.AppendLine($"            .OrderByField(static x => x.{Identifier(order.Field.Name)}, {Z}SortDirection.{order.Direction}, {Z}NullSortOrder.{order.Nulls})");
+            text.AppendLine($"                .OrderByField({Field(order.Field)}, {Z}SortDirection.{order.Direction}, {Z}NullSortOrder.{order.Nulls})");
         if (query.Skip != null || query.Take != null)
         {
             string Page(string? name) => name is null ? "null" : Member(method, "args", name);
-            text.AppendLine($"            .Page({Page(query.Skip)}, {Page(query.Take)})");
+            text.AppendLine($"                .Page({Page(query.Skip)}, {Page(query.Take)})");
         }
-        var fields = string.Join(", ", query.Select.Items.Select(field =>
-            $"{Z}EntityExpressionParser.Parse<{method.Type}, {field.Type}>(static x => x.{Identifier(field.Name)})"));
-        text.AppendLine($"            .SelectFields({fields});");
+        text.AppendLine($"                .SelectFields({string.Join(", ", query.Select.Items.Select(Field))});");
+        text.AppendLine("        }");
         text.AppendLine("    }");
     }
 
@@ -253,6 +308,7 @@ internal static partial class Emitter
         Page(method.Query?.Take);
 
         text.AppendLine();
+        Document(text, 4, $"Snapshots the parameters for {method.Name}.");
         text.AppendLine($"    {(method.Dapper || method.NpgsqlBinding != NpgsqlBindingKind.None || SingleText(method) ? method.Access : "private")} readonly struct {name}");
         if (method.Dapper) text.AppendLine("        : global::Dapper.SqlMapper.IDynamicParameters");
         text.AppendLine("    {");
@@ -260,6 +316,7 @@ internal static partial class Emitter
         for (var i = 0; i < fields.Count; i++)
             text.AppendLine($"        private readonly {fields[i].Type} _v{i};");
         text.AppendLine();
+        Document(text, 8, "Captures values for the selected SQL dialect.");
         text.AppendLine($"        public {name}({method.Args} values, {Z}SqlDialectKind dialect)");
         text.AppendLine("        {");
         text.AppendLine("            _dialect = dialect;");
@@ -301,6 +358,7 @@ internal static partial class Emitter
         if (method.Dapper)
         {
             text.AppendLine();
+            Document(text, 8, "Adds the captured values to a Dapper command.");
             text.AppendLine("        public void AddParameters(global::System.Data.IDbCommand command, global::Dapper.SqlMapper.Identity identity)");
             text.AppendLine("        {");
             text.AppendLine($"            _ = __{method.Name}.GetSql(_dialect);");
@@ -312,13 +370,13 @@ internal static partial class Emitter
 
     public static string Plan(IEnumerable<Output> outputs)
     {
-        var text = new StringBuilder("#if false\n|# ZenPredicator plan\n");
+        var text = SourceBuffer().Append("#if false\n|# ZenPredicator plan\n");
         foreach (var output in outputs)
         {
             if (output.Plan.Length > 0)
                 text.Append(output.Plan);
         }
-        return text.AppendLine("#endif").ToString();
+        return Finish(text.AppendLine("#endif"));
     }
 
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, true);
@@ -331,9 +389,28 @@ internal static partial class Emitter
     }
     private static string Identifier(string name) => SyntaxFacts.GetKeywordKind(name) == SyntaxKind.None ? name : "@" + name;
     private static string Qualified(string ns, string name) => ns.Length == 0 ? name : ns + "." + name;
+    private static void Document(StringBuilder text, int indent, string summary)
+    {
+        text.Append(' ', indent).Append("/// <summary>").Append(summary).AppendLine("</summary>");
+        text.Append(' ', indent).AppendLine(GeneratedCode);
+    }
+
+    private static StringBuilder? _sourceBuffer;
+
+    private static StringBuilder SourceBuffer() => Interlocked.Exchange(ref _sourceBuffer, null) ?? new StringBuilder();
+
+    private static string Finish(StringBuilder text)
+    {
+        var source = text.ToString();
+        if (text.Capacity <= 16384)
+            Interlocked.Exchange(ref _sourceBuffer, text.Clear());
+        return source;
+    }
+
     private static StringBuilder Header(string ns)
     {
-        var text = new StringBuilder("#nullable enable\n");
+        var text = SourceBuffer();
+        text.Append("// <auto-generated/>\n#nullable enable\n");
         if (ns.Length > 0)
             text.AppendLine($"namespace {ns};").AppendLine();
         return text;

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly><name>ZenPredicator.Abstractions</name></assembly>
+  <members>
+    <member name="T:ZenPredicator.Optional`1"><summary>Distinguishes an omitted value from a supplied value, including null.</summary></member>
+    <member name="M:ZenPredicator.Optional`1.Specified(`0)"><summary>Wraps an explicit value. Pass null to request a null comparison.</summary></member>
+    <member name="M:ZenPredicator.Optional`1.TryGetValue(`0@)"><summary>Returns true when the caller supplied a value and writes it to the output.</summary></member>
+    <member name="P:ZenPredicator.Optional`1.HasValue"><summary>True if a value was supplied, even when the value is null.</summary></member>
+    <member name="P:ZenPredicator.Optional`1.Value"><summary>Gets the supplied value. Throws if the value was omitted.</summary></member>
+    <member name="P:ZenPredicator.Optional`1.Unspecified"><summary>Omits this condition when passed to an IfSpecified overload.</summary></member>
+    <member name="T:ZenPredicator.ISpecification`1"><summary>Defines a reusable rule that produces an immutable filter.</summary></member>
+    <member name="T:ZenPredicator.ZenEntityAttribute"><summary>Generates typed fields for an accessible top-level entity.</summary></member>
+    <member name="T:ZenPredicator.ZenColumnAttribute"><summary>Sets the SQL column name for a generated field.</summary></member>
+    <member name="T:ZenPredicator.ZenPredicateAttribute"><summary>Generates a reusable SQL and expression plan from matching entity and argument members.</summary></member>
+    <member name="T:ZenPredicator.SqlDialectFlags"><summary>Selects the SQL dialects to emit at build time.</summary></member>
+    <member name="T:ZenPredicator.EmptyFilterBehavior"><summary>Controls what happens when translating a filter with no conditions.</summary></member>
+    <member name="T:ZenPredicator.RangeBounds"><summary>Specifies which endpoints are part of the range.</summary></member>
+    <member name="T:ZenPredicator.InvalidRangeBehavior"><summary>Chooses whether a reversed range fails or matches no rows.</summary></member>
+    <member name="T:ZenPredicator.StringPresencePolicy"><summary>Controls when an optional string condition is omitted.</summary></member>
+    <member name="T:ZenPredicator.StringMatchKind"><summary>Distinguishes literal text searches from SQL patterns.</summary></member>
+    <member name="T:ZenPredicator.StringMatchOptions"><summary>Selects case and whitespace handling. Transforming a column can affect index use.</summary></member>
+    <member name="T:ZenPredicator.ZenPredicatorTranslationException"><summary>The requested operation cannot be represented by the selected translator.</summary></member>
+    <member name="T:ZenPredicator.FieldRef"><summary>Identifies an entity member for filtering, ordering or projection.</summary></member>
+    <member name="T:ZenPredicator.FieldRef`2"><summary>Identifies an entity member for filtering, ordering or projection.</summary></member>
+    <member name="T:ZenPredicator.IFieldRef`2"><summary>Provides typed metadata for a field on an entity.</summary></member>
+    <member name="T:ZenPredicator.Filter`1"><summary>Starts an immutable filter. Keep the return value of every operation.</summary></member>
+    <member name="M:ZenPredicator.Filter`1.AndGroup(ZenPredicator.Filter{`0})"><summary>Adds a parenthesized group required alongside the current conditions.</summary></member>
+    <member name="M:ZenPredicator.Filter`1.OrGroup(ZenPredicator.Filter{`0})"><summary>Adds a parenthesized alternative to the current conditions.</summary></member>
+    <member name="M:ZenPredicator.Filter`1.AndGroup(System.Func{ZenPredicator.Filter{`0},ZenPredicator.Filter{`0}})"><summary>Adds a parenthesized group required alongside the current conditions.</summary></member>
+    <member name="M:ZenPredicator.Filter`1.OrGroup(System.Func{ZenPredicator.Filter{`0},ZenPredicator.Filter{`0}})"><summary>Adds a parenthesized alternative to the current conditions.</summary></member>
+    <member name="P:ZenPredicator.Filter`1.IsEmpty"><summary>True when no conditions have been supplied.</summary></member>
+  </members>
+</doc>

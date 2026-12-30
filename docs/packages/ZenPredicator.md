@@ -2,10 +2,10 @@
 
 Build immutable C# predicates with `Filter.For<T>()`, `ScopedFilter<T>` and LINQ expression trees. Includes a source generator for typed fields and Roslyn diagnostics. Add the SQL, Dapper or EF Core integration as needed.
 
-Version 0.1.0 supports .NET 10 and .NET 11 projects. MIT license.
+Version 0.2.0 supports .NET 10 and .NET 11 projects. MIT license.
 
 ```sh
-dotnet add package ZenPredicator --version 0.1.0
+dotnet add package ZenPredicator --version 0.2.0
 ```
 
 ## Build a tenant-scoped LINQ predicate
@@ -32,12 +32,12 @@ For a fixed list of order numbers, create `var saved = FrozenValues.Create(new[]
 
 ## Add a database adapter
 
-- [ZenPredicator.Sql](https://www.nuget.org/packages/ZenPredicator.Sql/0.1.0) supplies `ToSql`, `[ZenQuery]` and `CompiledPredicate`.
-- [ZenPredicator.Dapper](https://www.nuget.org/packages/ZenPredicator.Dapper/0.1.0) supplies `ToDapperParameters`.
-- [ZenPredicator.EntityFrameworkCore](https://www.nuget.org/packages/ZenPredicator.EntityFrameworkCore/0.1.0) supplies `Apply`, `ApplyProjection` and `CreateEntityMap`.
+- [ZenPredicator.Sql](https://www.nuget.org/packages/ZenPredicator.Sql/0.2.0) supplies `ToSql`, `[ZenQuery]` and `CompiledPredicate`.
+- [ZenPredicator.Dapper](https://www.nuget.org/packages/ZenPredicator.Dapper/0.2.0) supplies `ToDapperParameters`.
+- [ZenPredicator.EntityFrameworkCore](https://www.nuget.org/packages/ZenPredicator.EntityFrameworkCore/0.2.0) supplies `Apply`, `ApplyProjection` and `CreateEntityMap`.
 
-The runtime needs no DI container. See the [standalone EF Core and Dapper example](https://github.com/Htkym/zenpredicator/blob/v0.1.0/samples/StandaloneEfAndDapper/Program.cs).
+The runtime needs no DI container. See the [standalone EF Core and Dapper example](https://github.com/Htkym/zenpredicator/blob/v0.2.0/samples/StandaloneEfAndDapper/Program.cs).
 
 ## Documentation
 
-[ZenPredicator reference](https://github.com/Htkym/zenpredicator/blob/v0.1.0/docs/api/ZenPredicator.md) · [API guide](https://github.com/Htkym/zenpredicator/blob/v0.1.0/docs/recipes.md) · [日本語](https://github.com/Htkym/zenpredicator/blob/v0.1.0/README.ja.md) · [AI index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.1.0/llms.txt) · [Issues](https://github.com/Htkym/zenpredicator/issues)
+[ZenPredicator reference](https://github.com/Htkym/zenpredicator/blob/v0.2.0/docs/api/ZenPredicator.md) · [API guide](https://github.com/Htkym/zenpredicator/blob/v0.2.0/docs/recipes.md) · [日本語](https://github.com/Htkym/zenpredicator/blob/v0.2.0/README.ja.md) · [AI index](https://raw.githubusercontent.com/Htkym/zenpredicator/v0.2.0/llms.txt) · [Issues](https://github.com/Htkym/zenpredicator/issues)
